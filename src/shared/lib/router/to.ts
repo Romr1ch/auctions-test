@@ -4,6 +4,7 @@ class To {
   auctionList = () =>
     ({
       to: RoutePath.auctionList,
+      search: {},
     }) as const
 
   auctionDetail = (auctionUuid: string) =>

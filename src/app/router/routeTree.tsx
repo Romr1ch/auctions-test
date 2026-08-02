@@ -1,19 +1,20 @@
 import { FC } from 'react'
-import { createRootRoute, createRoute, redirect, useParams } from '@tanstack/react-router'
+import { createRootRoute, createRoute, redirect, stripSearchParams, useParams } from '@tanstack/react-router'
 
 import { queryClient } from '@/app/lib'
 import { Providers } from '@/app/providers'
-import { Devtools, Layout } from '@/app/ui'
+import { /*Devtools,*/ Layout } from '@/app/ui'
+import { parseAuctionListSearch } from '@/features/Auction/FilterList'
 import { AuctionBetPage } from '@/pages/AuctionBet'
 import { AuctionBetsPage } from '@/pages/AuctionBets'
 import { AuctionDetailPage } from '@/pages/AuctionDetail'
 import { AuctionListPage } from '@/pages/AuctionList'
-import { RoutePath } from '@/shared/lib'
+import { defaultAuctionListSearch, RoutePath } from '@/shared/lib'
 
 const RootLayout: FC = () => (
   <Providers>
     <Layout />
-    <Devtools />
+    {/*<Devtools />*/}
   </Providers>
 )
 
@@ -24,6 +25,10 @@ export const rootRoute = createRootRoute({
 export const auctionListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: RoutePath.auctionList,
+  validateSearch: parseAuctionListSearch,
+  search: {
+    middlewares: [stripSearchParams(defaultAuctionListSearch)],
+  },
   component: AuctionListPage,
 })
 
@@ -67,7 +72,7 @@ export const notFoundRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$',
   beforeLoad: () => {
-    throw redirect({ to: RoutePath.auctionList })
+    throw redirect({ to: RoutePath.auctionList, search: defaultAuctionListSearch })
   },
 })
 

@@ -9,7 +9,7 @@ import {
   TradingStatus,
 } from '@/openapi/Api'
 
-import { CITIES } from './cities.dict'
+import { cities } from './cities'
 
 export const CURRENT_USER_SUBSCRIBER_ID = 99
 
@@ -17,7 +17,7 @@ const VAT_MULTIPLIER = 1.2
 
 export const priceNoVat = (priceWithVat: number) => Math.round((priceWithVat / VAT_MULTIPLIER) * 100) / 100
 
-interface AuctionSeed {
+export interface AuctionSeed {
   uuid: string
   detail: AuctionShowResponse
   bets: BetItem[]
@@ -116,8 +116,8 @@ export const createAuctionSeed = ({
   loadDate = '2026-05-26T09:00:00+03:00',
   bets = [],
 }: CreateAuctionParams): AuctionSeed => {
-  const loadCityMeta = CITIES.find((city) => city.name === loadCity) ?? CITIES[2]
-  const unloadCityMeta = CITIES.find((city) => city.name === unloadCity) ?? CITIES[0]
+  const loadCityMeta = cities.find((city) => city.name === loadCity) ?? cities[2]
+  const unloadCityMeta = cities.find((city) => city.name === unloadCity) ?? cities[0]
 
   const detail: AuctionShowResponse = {
     main: {
@@ -539,5 +539,3 @@ export const createAuctionSeeds = (): AuctionSeed[] => [
     userLastBet: 33000,
   }),
 ]
-
-export type { AuctionSeed }

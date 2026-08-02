@@ -1,0 +1,16 @@
+export const defaultAuctionListSearch = {
+  page: 1,
+  cargo_num: '',
+  quick: 'all' as const,
+  statuses: '',
+  user_status: '',
+  auc_types: '',
+  load_city: '',
+  unload_city: '',
+  load_date_from: '',
+  load_date_to: '',
+  is_available: false,
+  is_bidder: false,
+  price_from: undefined,
+  price_to: undefined,
+}

@@ -1,22 +1,6 @@
-import { AuctionListItem, AuctionListItemTrading, AuctionShowResponse, AuctionStatus } from '@/openapi/Api'
+import { AuctionListItem, AuctionListItemTrading, AuctionShowResponse } from '@/openapi/Api'
 
-const AUCTION_STATUS_TO_NUMERIC: Partial<Record<AuctionStatus, number>> = {
-  [AuctionStatus.Planning]: 1,
-  [AuctionStatus.Auction]: 2,
-  [AuctionStatus.DeterminateWinner]: 3,
-  [AuctionStatus.WaitDeal]: 4,
-  [AuctionStatus.InProgress]: 5,
-  [AuctionStatus.Finished]: 6,
-  [AuctionStatus.Stopped]: 7,
-}
-
-export const auctionStatusToNumeric = (status?: AuctionStatus): number | undefined => {
-  if (!status) {
-    return undefined
-  }
-
-  return AUCTION_STATUS_TO_NUMERIC[status]
-}
+export { auctionStatusToNumeric } from '@/entities/Auction/lib/auctionStatusToNumeric'
 
 export const detailToListItem = (detail: AuctionShowResponse): AuctionListItem => {
   const loadRoute = detail.routes[0]

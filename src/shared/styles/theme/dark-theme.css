@@ -1,0 +1,72 @@
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-foreground: var(--info-soft-foreground);
+}
+
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --background: oklch(0.13 0.01 260);
+  --foreground: oklch(0.95 0.01 260);
+  --muted: oklch(0.65 0.02 260);
+
+  --surface: oklch(0.17 0.012 260);
+  --surface-foreground: var(--foreground);
+  --surface-secondary: oklch(0.2 0.012 260);
+  --surface-tertiary: oklch(0.23 0.012 260);
+  --overlay: oklch(0.18 0.012 260);
+  --overlay-foreground: var(--foreground);
+
+  --default: oklch(0.26 0.012 260);
+  --default-foreground: var(--foreground);
+
+  --accent: oklch(0.78 0.14 75);
+  --accent-foreground: oklch(0.22 0.03 75);
+
+  --success: oklch(0.74 0.16 155);
+  --success-foreground: oklch(0.16 0.03 155);
+  --warning: oklch(0.8 0.14 76);
+  --warning-foreground: oklch(0.2 0.03 76);
+  --danger: oklch(0.62 0.2 25);
+  --danger-foreground: oklch(0.98 0 0);
+
+  --info: oklch(0.66 0.1 245);
+  --info-soft: color-mix(in oklab, var(--info) 14%, transparent);
+  --info-soft-foreground: color-mix(in oklab, var(--info) 78%, var(--foreground) 34%);
+
+  --field-background: oklch(0.15 0.012 260);
+  --field-foreground: var(--foreground);
+  --field-placeholder: var(--muted);
+  --field-border: color-mix(in oklab, white 8%, transparent);
+  --field-border-width: 1px;
+
+  --border: color-mix(in oklab, white 6%, transparent);
+  --separator: color-mix(in oklab, white 6%, transparent);
+  --focus: var(--accent);
+
+  --surface-shadow: 0 0 0 0 transparent inset;
+  --overlay-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+
+  --radius: 0.75rem;
+}
+
+html {
+  background-color: var(--background);
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}

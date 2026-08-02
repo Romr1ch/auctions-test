@@ -4,5 +4,3 @@ export const RoutePath = {
   auctionBets: '/auctions/$auctionUuid/bets',
   auctionBet: '/auctions/$auctionUuid/bet',
 } as const
-
-export type RoutePath = (typeof RoutePath)[keyof typeof RoutePath]
