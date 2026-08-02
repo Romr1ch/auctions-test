@@ -8,6 +8,7 @@ import { ArrowRight, Boxes, CalendarDays, Check, MoveRight, Truck, Weight } from
 import { auctionDetailQueryOptions, AuctionStatusChip, AuctionTradingStatusChip } from '@/entities/Auction'
 import { AuctionListItem } from '@/openapi/Api'
 import { formatPriceRub, formatRouteDates, to } from '@/shared/lib'
+import { RouterButton } from '@/shared/ui'
 
 import { getAuctionCardAccentClass, getAuctionCardCta, getAuctionStepLabel } from '../../lib'
 import { AuctionCardSpec } from '../AuctionCardSpec'
@@ -165,17 +166,13 @@ export const AuctionCard: FC<AuctionCardProps> = ({ item }) => {
       <div className='mt-5 flex grow items-end'>
         <div className='flex grow items-center gap-3'>
           {ctaLink && !cta.disabled ? (
-            <Link
+            <RouterButton
               {...ctaLink}
-              className='w-full sm:w-auto'
+              variant={cta.variant === 'primary' ? 'primary' : 'secondary'}
+              className='w-full font-medium sm:w-auto'
             >
-              <Button
-                variant={cta.variant === 'primary' ? 'primary' : 'secondary'}
-                className='w-full font-medium sm:w-auto'
-              >
-                {cta.label}
-              </Button>
-            </Link>
+              {cta.label}
+            </RouterButton>
           ) : (
             <Button
               variant={cta.variant === 'primary' ? 'primary' : 'secondary'}

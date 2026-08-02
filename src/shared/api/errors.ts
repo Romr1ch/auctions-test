@@ -1,4 +1,4 @@
-import { ProblemDetail, ValidationError, ValidationProblem } from '@/openapi/Api'
+import { HttpResponse, ProblemDetail, ValidationError, ValidationProblem } from '@/openapi/Api'
 
 export function isValidationProblem(error: unknown): error is ValidationProblem {
   return (
@@ -39,4 +39,18 @@ export function errorResponseToMessage(error?: ProblemDetail | ValidationProblem
   }
 
   return error.message || error.title
+}
+
+export const getApiErrorBody = (error: unknown): ProblemDetail | ValidationProblem | null => {
+  if (typeof error !== 'object' || error === null || !('error' in error)) {
+    return null
+  }
+
+  const body = (error as HttpResponse<unknown, ProblemDetail | ValidationProblem>).error
+
+  if (isValidationProblem(body) || isProblemDetail(body)) {
+    return body
+  }
+
+  return null
 }

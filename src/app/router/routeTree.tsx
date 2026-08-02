@@ -1,9 +1,10 @@
 import { FC } from 'react'
-import { createRootRoute, createRoute, redirect, stripSearchParams, useParams } from '@tanstack/react-router'
+import { createRootRouteWithContext, createRoute, redirect, stripSearchParams } from '@tanstack/react-router'
 
 import { queryClient } from '@/app/lib'
 import { Providers } from '@/app/providers'
 import { /*Devtools,*/ Layout } from '@/app/ui'
+import { auctionDetailQueryOptions } from '@/entities/Auction'
 import { parseAuctionListSearch } from '@/features/Auction/FilterList'
 import { AuctionBetPage } from '@/pages/AuctionBet'
 import { AuctionBetsPage } from '@/pages/AuctionBets'
@@ -18,7 +19,11 @@ const RootLayout: FC = () => (
   </Providers>
 )
 
-export const rootRoute = createRootRoute({
+export interface RouterContext {
+  queryClient: typeof queryClient
+}
+
+export const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: RootLayout,
 })
 
@@ -32,40 +37,24 @@ export const auctionListRoute = createRoute({
   component: AuctionListPage,
 })
 
-const AuctionDetailPageRoute: FC = () => {
-  const { auctionUuid } = useParams({ from: RoutePath.auctionDetail })
-
-  return <AuctionDetailPage auctionUuid={auctionUuid} />
-}
-
-const AuctionBetsPageRoute: FC = () => {
-  const { auctionUuid } = useParams({ from: RoutePath.auctionBets })
-
-  return <AuctionBetsPage auctionUuid={auctionUuid} />
-}
-
-const AuctionBetPageRoute: FC = () => {
-  const { auctionUuid } = useParams({ from: RoutePath.auctionBet })
-
-  return <AuctionBetPage auctionUuid={auctionUuid} />
-}
-
 export const auctionDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: RoutePath.auctionDetail,
-  component: AuctionDetailPageRoute,
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(auctionDetailQueryOptions(params.auctionUuid)),
+  component: AuctionDetailPage,
 })
 
 export const auctionBetsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: RoutePath.auctionBets,
-  component: AuctionBetsPageRoute,
+  component: AuctionBetsPage,
 })
 
 export const auctionBetRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: RoutePath.auctionBet,
-  component: AuctionBetPageRoute,
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(auctionDetailQueryOptions(params.auctionUuid)),
+  component: AuctionBetPage,
 })
 
 export const notFoundRoute = createRoute({
@@ -83,10 +72,6 @@ export const routeTree = rootRoute.addChildren([
   auctionBetRoute,
   notFoundRoute,
 ])
-
-export interface RouterContext {
-  queryClient: typeof queryClient
-}
 
 export const getRouterContext = (): RouterContext => ({
   queryClient,

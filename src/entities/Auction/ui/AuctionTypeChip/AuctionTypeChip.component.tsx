@@ -1,9 +1,8 @@
 import { FC } from 'react'
 import { Chip } from '@heroui/react'
 
+import { auctionTypeLabel } from '@/entities/Auction'
 import { AuctionListItemMain, AuctionType } from '@/openapi/Api'
-
-import { auctionTypeLabel } from '../../lib'
 
 export interface AuctionTypeChipProps {
   type?: AuctionListItemMain['auc_type']

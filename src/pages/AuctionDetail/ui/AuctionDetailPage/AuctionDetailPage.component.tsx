@@ -1,11 +1,11 @@
 import { FC } from 'react'
+import { useParams } from '@tanstack/react-router'
 
+import { RoutePath } from '@/shared/lib'
 import { AuctionDetailWidget } from '@/widgets/AuctionDetail'
 
-export interface AuctionDetailPageProps {
-  auctionUuid: string
-}
+export const AuctionDetailPage: FC = () => {
+  const { auctionUuid } = useParams({ from: RoutePath.auctionDetail })
 
-export const AuctionDetailPage: FC<AuctionDetailPageProps> = ({ auctionUuid }) => {
   return <AuctionDetailWidget auctionUuid={auctionUuid} />
 }

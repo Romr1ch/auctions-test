@@ -1,13 +1,11 @@
 import { FC } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useParams } from '@tanstack/react-router'
 
-import { to } from '@/shared/lib'
+import { RoutePath, to } from '@/shared/lib'
 
-export interface AuctionBetsPageProps {
-  auctionUuid: string
-}
+export const AuctionBetsPage: FC = () => {
+  const { auctionUuid } = useParams({ from: RoutePath.auctionBets })
 
-export const AuctionBetsPage: FC<AuctionBetsPageProps> = ({ auctionUuid }) => {
   return (
     <section className='space-y-4'>
       <Link

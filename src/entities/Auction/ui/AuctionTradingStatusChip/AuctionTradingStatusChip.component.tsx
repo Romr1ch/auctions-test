@@ -2,9 +2,8 @@ import { FC } from 'react'
 import { Chip } from '@heroui/react'
 import { cn } from '@heroui/styles'
 
+import { tradingStatusLabel } from '@/entities/Auction'
 import { AuctionListItemTrading, TradingStatus } from '@/openapi/Api'
-
-import { tradingStatusLabel } from '../../lib'
 
 export interface AuctionTradingStatusChipProps {
   status?: TradingStatus | AuctionListItemTrading['status_mobile']

@@ -1,12 +1,13 @@
 import { worker } from './browser'
 
-let workerStarted = false
-
 export const startMocks = async () => {
-  if (workerStarted) {
-    return
-  }
-
   await worker.start({ onUnhandledRequest: 'warn' })
-  workerStarted = true
+}
+
+if (import.meta.env.DEV && typeof window !== 'undefined') {
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      void startMocks()
+    }
+  })
 }

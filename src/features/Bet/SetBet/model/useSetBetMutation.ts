@@ -10,6 +10,7 @@ export const useSetBetMutation = (auctionUuid: string) => {
 
   return useMutation({
     mutationKey: betKeys.setBet(auctionUuid),
+    meta: { hideError: true },
     mutationFn: async (body: SetBetRequest) => {
       await api.auctions.setBet(auctionUuid, body)
     },
@@ -17,6 +18,7 @@ export const useSetBetMutation = (auctionUuid: string) => {
       void queryClient.invalidateQueries({ queryKey: auctionKeys.lists() })
       void queryClient.invalidateQueries({ queryKey: auctionKeys.detail(auctionUuid) })
       void queryClient.invalidateQueries({ queryKey: betKeys.lists() })
+      void queryClient.invalidateQueries({ queryKey: betKeys.list(auctionUuid) })
     },
   })
 }

@@ -1,6 +1,5 @@
 import { FC } from 'react'
 import { Button, Card } from '@heroui/react'
-import { Link } from '@tanstack/react-router'
 import { CalendarDays, MoveRight } from 'lucide-react'
 
 import {
@@ -13,6 +12,7 @@ import {
 } from '@/entities/Auction'
 import { AuctionShowResponse, OperationType } from '@/openapi/Api'
 import { formatPriceRub, formatRouteDates, to } from '@/shared/lib'
+import { RouterButton } from '@/shared/ui'
 
 export interface AuctionDetailHeroProps {
   auctionUuid: string
@@ -82,14 +82,13 @@ export const AuctionDetailHero: FC<AuctionDetailHeroProps> = ({ auctionUuid, det
         </div>
         <div className='flex flex-wrap gap-3'>
           {!cta.disabled ? (
-            <Link {...ctaLink}>
-              <Button
-                variant={cta.variant === 'primary' ? 'primary' : 'secondary'}
-                className='font-medium'
-              >
-                {cta.label}
-              </Button>
-            </Link>
+            <RouterButton
+              {...ctaLink}
+              variant={cta.variant === 'primary' ? 'primary' : 'secondary'}
+              className='font-medium'
+            >
+              {cta.label}
+            </RouterButton>
           ) : (
             <Button
               variant={cta.variant === 'primary' ? 'primary' : 'secondary'}
@@ -100,14 +99,13 @@ export const AuctionDetailHero: FC<AuctionDetailHeroProps> = ({ auctionUuid, det
             </Button>
           )}
           {!showBetsHistoryLink ? null : (
-            <Link {...to.auctionBets(auctionUuid)}>
-              <Button
-                variant='ghost'
-                className='font-medium'
-              >
-                История ставок
-              </Button>
-            </Link>
+            <RouterButton
+              {...to.auctionBets(auctionUuid)}
+              variant='ghost'
+              className='font-medium'
+            >
+              История ставок
+            </RouterButton>
           )}
         </div>
       </div>

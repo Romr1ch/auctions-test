@@ -1,6 +1,7 @@
 import { MutationCache, QueryCache } from '@tanstack/react-query'
 
 import { HttpResponse, ProblemDetail, ValidationProblem } from '@/openapi/Api'
+import { useToastStore } from '@/shared/lib'
 
 import { errorResponseToMessage } from './errors'
 
@@ -23,11 +24,8 @@ const isCancelledListRequest = (error: unknown) => {
 }
 
 export const showApiError = (response: ApiErrorResponse) => {
-  console.error('API error:', response)
-
   const message = errorResponseToMessage(response.error)
-  // Toast будет подключён на этапе UI; пока логируем в консоль
-  console.error(message)
+  useToastStore.getState().push(message, 'error')
 }
 
 export const onQueryError: QueryCache['config']['onError'] = (error, { meta }) => {
