@@ -17,6 +17,26 @@ export const formatShortDate = (value?: string) => {
   return shortDateFormatter.format(date)
 }
 
+export const formatDateTime = (value?: string) => {
+  if (!value) {
+    return '—'
+  }
+
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) {
+    return '—'
+  }
+
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)
+}
+
 export const formatRouteDates = (loadDate?: string, unloadDate?: string) => {
   const load = formatShortDate(loadDate)
   const unload = formatShortDate(unloadDate)

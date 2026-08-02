@@ -1,9 +1,12 @@
-import { setupWorker } from 'msw/browser'
+import { worker } from './browser'
 
-import { handlers } from './handlers'
-
-const worker = setupWorker(...handlers)
+let workerStarted = false
 
 export const startMocks = async () => {
+  if (workerStarted) {
+    return
+  }
+
   await worker.start({ onUnhandledRequest: 'warn' })
+  workerStarted = true
 }

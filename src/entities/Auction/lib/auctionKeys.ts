@@ -1,3 +1,4 @@
+import { serializeAuctionListFilters } from '@/entities/Auction'
 import { AuctionListRequest } from '@/openapi/Api'
 
 class AuctionKeys {
@@ -5,7 +6,7 @@ class AuctionKeys {
 
   lists = () => [...this.root, 'list']
 
-  list = (filters: AuctionListRequest) => [...this.lists(), filters]
+  list = (filters: AuctionListRequest) => [...this.lists(), serializeAuctionListFilters(filters)]
 
   details = () => [...this.root, 'detail']
 

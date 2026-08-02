@@ -6,7 +6,7 @@ import { AuctionCard, AuctionCardSkeleton, AuctionEmptyState, useAuctionListQuer
 import { AuctionListSearch, mapSearchToListRequest } from '@/features/Auction/FilterList'
 import { compactAuctionListSearch, RoutePath } from '@/shared/lib'
 
-import { AuctionListGridHeader } from '../GridHeader'
+import { AuctionListGridHeader } from './GridHeader'
 
 export interface AuctionListGridProps {
   search: AuctionListSearch
@@ -61,7 +61,10 @@ export const AuctionListGrid: FC<AuctionListGridProps> = ({ search, onResetFilte
     void list.refetch()
   }
 
-  if (list.isLoading) {
+  const showInitialLoading = list.isPending && !list.data
+  const showErrorState = list.isError && !list.data && !list.isFetching
+
+  if (showInitialLoading) {
     return (
       <section aria-label='Список аукционов'>
         <AuctionListGridHeader
@@ -78,7 +81,7 @@ export const AuctionListGrid: FC<AuctionListGridProps> = ({ search, onResetFilte
     )
   }
 
-  if (list.isError) {
+  if (showErrorState) {
     return (
       <Card className='flex flex-col items-center gap-4 px-6 py-16 text-center'>
         <p className='text-base font-semibold'>Не удалось загрузить аукционы</p>

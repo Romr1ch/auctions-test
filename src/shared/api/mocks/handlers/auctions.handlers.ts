@@ -1,8 +1,8 @@
 import { delay, http, HttpResponse } from 'msw'
 
 import { AuctionListRequest, SetBetRequest } from '@/openapi/Api'
+import { mockDb } from '@/shared/api/mocks'
 
-import { mockDb } from '../store/auction.store'
 import { applyBet } from '../store/selectors/apply-bet'
 import { detailToListItem } from '../store/selectors/detail-to-list-item'
 import { filterAuctions } from '../store/selectors/filter-auctions'
@@ -12,11 +12,45 @@ const BASE_URL = '/api/v1'
 
 const predicate = (path: string): string => `${BASE_URL}${path}`
 
+const parseListRequestBody = async (request: Request): Promise<AuctionListRequest | Response> => {
+  try {
+    const rawBody = await request.text()
+
+    if (!rawBody) {
+      return {}
+    }
+
+    return JSON.parse(rawBody) as AuctionListRequest
+  } catch {
+    return HttpResponse.json(
+      {
+        code: 'bad_request',
+        title: 'Некорректный запрос',
+        message: 'Не удалось прочитать тело запроса',
+      },
+      { status: 400 },
+    )
+  }
+}
+
 export const auctionHandlers = [
   http.post(predicate('/auctions/list'), async ({ request }) => {
+    const body = await parseListRequestBody(request)
+
+    if (body instanceof Response) {
+      return body
+    }
+
+    if (request.signal.aborted) {
+      return new HttpResponse(null, { status: 499 })
+    }
+
     await delay(250)
 
-    const body = (await request.json()) as AuctionListRequest
+    if (request.signal.aborted) {
+      return new HttpResponse(null, { status: 499 })
+    }
+
     const response = filterAuctions(mockDb.auctions, body)
 
     return HttpResponse.json(response)

@@ -7,7 +7,7 @@ import { auctionKeys } from '../lib'
 export const auctionDetailQueryOptions = (auctionUuid: string) =>
   queryOptions({
     queryKey: auctionKeys.detail(auctionUuid),
-    queryFn: () => api.auctions.getAuction(auctionUuid).then(({ data }) => data),
+    queryFn: ({ signal }) => api.auctions.getAuction(auctionUuid, { signal }).then(({ data }) => data),
   })
 
 export const useAuctionDetailQuery = (auctionUuid: string) => {

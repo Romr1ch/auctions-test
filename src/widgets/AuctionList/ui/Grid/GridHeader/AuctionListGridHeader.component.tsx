@@ -3,8 +3,7 @@ import { Chip } from '@heroui/react'
 import { cn } from '@heroui/styles'
 
 import { AuctionListSearch } from '@/features/Auction/FilterList'
-
-import { quickFilters } from '../../lib'
+import { quickFilters } from '@/widgets/AuctionList'
 
 export interface AuctionListGridHeaderProps {
   total: number

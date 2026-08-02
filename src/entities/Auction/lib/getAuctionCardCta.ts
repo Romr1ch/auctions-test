@@ -7,24 +7,32 @@ export interface AuctionCardCta {
   href: 'bet' | 'bets' | 'detail'
 }
 
-export const getAuctionCardCta = (item: AuctionListItem): AuctionCardCta => {
-  const canSetBet = item.trading?.can_set_bet ?? false
-  const userStatus = item.trading?.status_mobile
-  const hasUserBet = item.trading?.your?.bet ?? false
+interface AuctionTradingCtaSource {
+  can_set_bet?: boolean
+  status_mobile?: TradingStatus | AuctionListItemTrading['status_mobile']
+  your?: { bet?: boolean } | null
+}
 
-  if (!canSetBet) {
-    if (userStatus === TradingStatus.Winner || hasUserBet) {
+export const getAuctionTradingCta = (trading?: AuctionTradingCtaSource): AuctionCardCta => {
+  const userStatus = trading?.status_mobile
+
+  if (!trading?.can_set_bet) {
+    if (userStatus === TradingStatus.Winner || trading?.your?.bet) {
       return { label: 'Смотреть ставки', disabled: false, variant: 'secondary', href: 'bets' }
     }
 
     return { label: 'Ставки недоступны', disabled: true, variant: 'primary', href: 'detail' }
   }
 
-  if (userStatus === TradingStatus.Leading || hasUserBet) {
+  if (userStatus === TradingStatus.Leading || trading?.your?.bet) {
     return { label: 'Изменить ставку', disabled: false, variant: 'primary', href: 'bet' }
   }
 
   return { label: 'Сделать ставку', disabled: false, variant: 'primary', href: 'bet' }
+}
+
+export const getAuctionCardCta = (item: AuctionListItem): AuctionCardCta => {
+  return getAuctionTradingCta(item.trading)
 }
 
 export const getAuctionCardAccentClass = (userStatus?: AuctionListItemTrading['status_mobile']) => {

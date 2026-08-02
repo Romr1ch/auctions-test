@@ -6,6 +6,22 @@ import { errorResponseToMessage } from './errors'
 
 type ApiErrorResponse = HttpResponse<unknown, ProblemDetail | ValidationProblem>
 
+const isAbortError = (error: unknown) => {
+  return error instanceof DOMException && error.name === 'AbortError'
+}
+
+const isCancelledListRequest = (error: unknown) => {
+  if (isAbortError(error)) {
+    return true
+  }
+
+  if (typeof error !== 'object' || error === null || !('error' in error)) {
+    return false
+  }
+
+  return isAbortError((error as ApiErrorResponse).error)
+}
+
 export const showApiError = (response: ApiErrorResponse) => {
   console.error('API error:', response)
 
@@ -15,6 +31,10 @@ export const showApiError = (response: ApiErrorResponse) => {
 }
 
 export const onQueryError: QueryCache['config']['onError'] = (error, { meta }) => {
+  if (isCancelledListRequest(error)) {
+    return
+  }
+
   if (typeof meta?.hideError === 'function' ? meta.hideError(error) : meta?.hideError) {
     return
   }

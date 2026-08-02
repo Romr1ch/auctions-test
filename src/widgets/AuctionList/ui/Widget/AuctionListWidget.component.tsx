@@ -8,11 +8,11 @@ import {
   countActiveFilters,
 } from '@/features/Auction/FilterList'
 import { compactAuctionListSearch, RoutePath } from '@/shared/lib'
+import { useAuctionListStatsQuery } from '@/widgets/AuctionList'
 
-import { useAuctionListStatsQuery } from '../../model'
 import { AuctionListGrid } from '../Grid'
 import { AuctionListHeader } from '../Header'
-import { AuctionListStatsStrip } from '../StatsStrip'
+import { AuctionListStatsStrip } from './StatsStrip'
 
 const emptyStats = { total: 0, leading: 0, losing: 0, available: 0 }
 
@@ -52,14 +52,11 @@ export const AuctionListWidget: FC = () => {
   return (
     <div className='min-h-dvh bg-background text-foreground'>
       <AuctionListHeader />
-
       <main className='mx-auto w-full max-w-7xl px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-16'>
         <AuctionListStatsStrip stats={stats.data ?? emptyStats} />
-
         <div className='mt-6 flex items-center justify-between lg:hidden'>
           <h1 className='text-lg font-semibold tracking-tight'>Аукционы</h1>
         </div>
-
         <div className='mt-6 flex gap-8'>
           <aside className='hidden w-72 shrink-0 lg:block'>
             <div className='sticky top-24'>
@@ -72,7 +69,6 @@ export const AuctionListWidget: FC = () => {
               />
             </div>
           </aside>
-
           <div className='min-w-0 flex-1'>
             <AuctionListGrid
               search={search}
@@ -81,7 +77,6 @@ export const AuctionListWidget: FC = () => {
           </div>
         </div>
       </main>
-
       <AuctionFilterListMobile
         activeCount={countActiveFilters(search)}
         draft={draft}
