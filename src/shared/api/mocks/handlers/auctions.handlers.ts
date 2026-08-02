@@ -1,0 +1,101 @@
+import { delay, http, HttpResponse } from 'msw'
+
+import { AuctionListRequest, SetBetRequest } from '@/openapi/Api'
+
+import { mockDb } from '../store/auction.store'
+import { applyBet } from '../store/selectors/apply-bet'
+import { detailToListItem } from '../store/selectors/detail-to-list-item'
+import { filterAuctions } from '../store/selectors/filter-auctions'
+import { createValidationProblem, validateSetBet } from '../store/validators/set-bet.validator'
+
+const BASE_URL = '/api/v1'
+
+const predicate = (path: string): string => `${BASE_URL}${path}`
+
+export const auctionHandlers = [
+  http.post(predicate('/auctions/list'), async ({ request }) => {
+    await delay(250)
+
+    const body = (await request.json()) as AuctionListRequest
+    const response = filterAuctions(mockDb.auctions, body)
+
+    return HttpResponse.json(response)
+  }),
+
+  http.get(predicate('/auctions/:auctionUuid'), ({ params }) => {
+    const auctionUuid = String(params.auctionUuid)
+    const auction = mockDb.auctions.get(auctionUuid)
+
+    if (!auction) {
+      return HttpResponse.json(
+        {
+          code: 'resource_not_found',
+          title: 'Не найдено',
+          message: 'Аукцион не найден',
+        },
+        { status: 404 },
+      )
+    }
+
+    return HttpResponse.json(auction)
+  }),
+
+  http.get(predicate('/auctions/:auctionUuid/bets'), ({ params, request }) => {
+    const auctionUuid = String(params.auctionUuid)
+    const auction = mockDb.auctions.get(auctionUuid)
+
+    if (!auction) {
+      return HttpResponse.json(
+        {
+          code: 'resource_not_found',
+          title: 'Не найдено',
+          message: 'Аукцион не найден',
+        },
+        { status: 404 },
+      )
+    }
+
+    const url = new URL(request.url)
+    const all = url.searchParams.get('all') === 'true'
+    let bets = mockDb.bets.get(auctionUuid) ?? []
+
+    if (!all) {
+      bets = bets.filter((bet) => !bet.is_rejected)
+    }
+
+    return HttpResponse.json({ bets })
+  }),
+
+  http.post(predicate('/auctions/:auctionUuid/bets'), async ({ params, request }) => {
+    await delay(300)
+
+    const auctionUuid = String(params.auctionUuid)
+    const auction = mockDb.auctions.get(auctionUuid)
+
+    if (!auction) {
+      return HttpResponse.json(
+        {
+          code: 'resource_not_found',
+          title: 'Не найдено',
+          message: 'Аукцион не найден',
+        },
+        { status: 404 },
+      )
+    }
+
+    const body = (await request.json()) as SetBetRequest
+    const errors = validateSetBet(auction, body)
+
+    if (errors.length > 0) {
+      return HttpResponse.json(createValidationProblem(errors), { status: 422 })
+    }
+
+    const updated = applyBet(auctionUuid, mockDb.auctions, mockDb.bets, body)
+
+    if (updated) {
+      mockDb.listItems.set(auctionUuid, detailToListItem(updated))
+    }
+
+    return new HttpResponse(null, { status: 200 })
+  }),
+]
