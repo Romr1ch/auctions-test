@@ -1,10 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
+import { shouldEnableMocks } from '@/shared/lib'
+
 import { App } from './app'
 
 async function bootstrap() {
-  if (import.meta.env.DEV) {
+  if (shouldEnableMocks()) {
     const { startMocks } = await import('@/shared/api/mocks/startMocks')
 
     await startMocks()
