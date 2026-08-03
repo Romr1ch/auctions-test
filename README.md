@@ -1,73 +1,109 @@
-# React + TypeScript + Vite
+# SPA «Грузовые аукционы»
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend для работы с грузовыми аукционами по OpenAPI-схеме `openapi.auctions.v0.json`.
 
-Currently, two official plugins are available:
+## Стек
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19, TypeScript, Vite
+- TanStack Router, TanStack Query
+- React Hook Form + Zod
+- MSW (моки API с изменяемым состоянием)
+- HeroUI v3, Tailwind CSS v4
+- Zustand (toast UI-state)
+- Feature-Sliced Design
 
-## React Compiler
+## Быстрый старт
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Приложение: [http://localhost:3000](http://localhost:3000)
 
-```js
-// eslint.config.js
-import reactDom from 'eslint-plugin-react-dom'
-import reactX from 'eslint-plugin-react-x'
+MSW подключается автоматически в dev-режиме.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Скрипты
+
+| Команда | Описание |
+|---|---|
+| `npm run dev` | Dev-сервер |
+| `npm run build` | Typecheck + production-сборка |
+| `npm run preview` | Просмотр production-сборки |
+| `npm run test` | Unit-тесты (Vitest) |
+| `npm run test:watch` | Тесты в watch-режиме |
+| `npm run typecheck` | Проверка типов |
+| `npm run lint` | ESLint |
+| `npm run openapi` | Регенерация клиента из OpenAPI |
+
+## Маршруты
+
+| URL | Страница |
+|---|---|
+| `/auctions` | Список аукционов с фильтрами и пагинацией |
+| `/auctions/:uuid` | Детальная карточка |
+| `/auctions/:uuid/bet` | Форма установки ставки |
+| `/auctions/:uuid/bets` | История ставок |
+
+Фильтры списка синхронизированы с URL search params (Zod + fallback-значения).
+
+## Структура (FSD)
+
 ```
+src/
+  app/          — провайдеры, роутер, query client
+  pages/        — композиция страниц
+  widgets/      — крупные блоки UI
+  features/     — пользовательские сценарии (фильтры, ставка)
+  entities/     — Auction, Bet
+  shared/       — api, ui, lib, styles
+  openapi/      — сгенерированный API-клиент
+```
+
+## Что проверялось вручную
+
+### Список аукционов
+- [x] Загрузка, skeleton, empty, error + retry
+- [x] Пагинация (без 404 при смене страницы)
+- [x] Фильтры в URL, сброс, quick-фильтры
+- [x] Prefetch detail по hover
+- [x] CTA на карточках (ставка / история / disabled)
+
+### Детальная страница
+- [x] Все секции (маршрут, груз, организатор, оплата, торги)
+- [x] Ограничения DTO: `can_set_bet`, `hide_bets_history`, скрытие адресов
+- [x] Кнопки «Сделать ставку» / «История ставок»
+
+### Установка ставки
+- [x] Валидация min/max/step/available (Up/Down)
+- [x] Успех → toast + редирект на detail + обновление MSW-store
+- [x] 422 → ошибки под полем
+- [x] Блокировка при `can_set_bet: false`
+
+### История ставок
+- [x] Список ставок, участники, цены с/без НДС
+- [x] Победитель, отменённые ставки с причиной
+- [x] Empty state
+- [x] Скрытая история (`hide_bets_history`)
+
+### Тестовые UUID (моки)
+
+| UUID (конец) | Сценарий |
+|---|---|
+| `...440002` | Up-аукцион, 2 ставки, пользователь лидирует |
+| `...440006` | Скрытая история ставок |
+| `...440009` | Нет ставок (empty) |
+| `...440010` | Отменённая ставка с причиной |
+
+## Unit-тесты
+
+Покрыта чистая логика:
+
+- `parseAuctionListSearch` — парсинг и fallback search params
+- `mapSearchToListRequest` — сборка тела POST `/auctions/list`
+- `createSetBetSchema` — валидация цены ставки
+- `isStepValid` — проверка шага
+
+## Документация по AI
+
+См. [AI_USAGE.md](./AI_USAGE.md).

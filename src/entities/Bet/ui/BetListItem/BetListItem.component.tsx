@@ -57,17 +57,13 @@ export const BetListItem: FC<BetListItemProps> = ({ bet }) => {
           {bet.organization_inn ? ` · ИНН ${bet.organization_inn}` : ''}
         </p>
         <p className='text-xs text-muted'>{formatDateTime(bet.created_at)}</p>
-        {isRejected && cancelReason ? (
-          <p className='text-sm text-danger'>Причина отмены: {cancelReason}</p>
-        ) : null}
+        {isRejected && cancelReason ? <p className='text-sm text-danger'>Причина отмены: {cancelReason}</p> : null}
       </div>
 
       <div className='space-y-1 sm:text-right'>
         <p className='tnum text-base font-semibold'>{formatOptionalPrice(bet.price_with_vat)}</p>
         <p className='tnum text-xs text-muted'>без НДС: {formatOptionalPrice(bet.price_no_vat)}</p>
-        {bet.price_info?.payment_type ? (
-          <p className='text-xs text-muted'>{bet.price_info.payment_type}</p>
-        ) : null}
+        {bet.price_info?.payment_type ? <p className='text-xs text-muted'>{bet.price_info.payment_type}</p> : null}
       </div>
     </article>
   )
