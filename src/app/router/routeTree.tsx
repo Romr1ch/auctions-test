@@ -5,6 +5,7 @@ import { queryClient } from '@/app/lib'
 import { Providers } from '@/app/providers'
 import { /*Devtools,*/ Layout } from '@/app/ui'
 import { auctionDetailQueryOptions } from '@/entities/Auction'
+import { betListQueryOptions } from '@/entities/Bet'
 import { parseAuctionListSearch } from '@/features/Auction/FilterList'
 import { AuctionBetPage } from '@/pages/AuctionBet'
 import { AuctionBetsPage } from '@/pages/AuctionBets'
@@ -47,6 +48,10 @@ export const auctionDetailRoute = createRoute({
 export const auctionBetsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: RoutePath.auctionBets,
+  loader: async ({ context, params }) => {
+    await context.queryClient.ensureQueryData(auctionDetailQueryOptions(params.auctionUuid))
+    await context.queryClient.ensureQueryData(betListQueryOptions(params.auctionUuid, true))
+  },
   component: AuctionBetsPage,
 })
 
