@@ -2,6 +2,8 @@
 
 Frontend для работы с грузовыми аукционами по OpenAPI-схеме `openapi.auctions.v0.json`.
 
+![Список аукционов — скриншот приложения](./preview-picture.png)
+
 ## Стек
 
 - React 19, TypeScript, Vite
@@ -21,7 +23,7 @@ npm run dev
 
 Приложение: [http://localhost:3000](http://localhost:3000)
 
-MSW подключается автоматически в dev-режиме.
+MSW подключается автоматически во всех окружениях (backend отсутствует). Отключить: `VITE_ENABLE_MSW=false`.
 
 ## Скрипты
 
