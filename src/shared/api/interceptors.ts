@@ -1,31 +1,17 @@
 import { MutationCache, QueryCache } from '@tanstack/react-query'
 
-import { HttpResponse, ProblemDetail, ValidationProblem } from '@/openapi/Api'
 import { useToastStore } from '@/shared/lib'
 
-import { errorResponseToMessage, isAbortError } from './errors'
+import { errorResponseToMessage, getApiErrorBody, isCancelledError, unknownErrorMessage } from './errors'
 
-type ApiErrorResponse = HttpResponse<unknown, ProblemDetail | ValidationProblem>
+export const showApiError = (error: unknown) => {
+  const problem = getApiErrorBody(error)
 
-const isCancelledListRequest = (error: unknown) => {
-  if (isAbortError(error)) {
-    return true
-  }
-
-  if (typeof error !== 'object' || error === null || !('error' in error)) {
-    return false
-  }
-
-  return isAbortError((error as ApiErrorResponse).error)
-}
-
-export const showApiError = (response: ApiErrorResponse) => {
-  const message = errorResponseToMessage(response.error)
-  useToastStore.getState().push(message, 'error')
+  useToastStore.getState().push(problem ? errorResponseToMessage(problem) : unknownErrorMessage, 'error')
 }
 
 export const onQueryError: QueryCache['config']['onError'] = (error, { meta }) => {
-  if (isCancelledListRequest(error)) {
+  if (isCancelledError(error)) {
     return
   }
 
@@ -33,7 +19,7 @@ export const onQueryError: QueryCache['config']['onError'] = (error, { meta }) =
     return
   }
 
-  showApiError(error as unknown as ApiErrorResponse)
+  showApiError(error)
 }
 
 export const onMutationError: MutationCache['config']['onError'] = (error, _variables, _context, { meta }) => {
@@ -41,5 +27,5 @@ export const onMutationError: MutationCache['config']['onError'] = (error, _vari
     return
   }
 
-  showApiError(error as unknown as ApiErrorResponse)
+  showApiError(error)
 }

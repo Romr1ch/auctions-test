@@ -2,17 +2,48 @@ import { HttpResponse, ProblemDetail, ValidationError, ValidationProblem } from 
 
 const MAX_QUERY_RETRIES = 1
 
+/** Статус отменённого запроса: его возвращают моки, когда клиент уже оборвал соединение. */
+const CANCELLED_STATUS = 499
+
+export const malformedResponseProblem: ProblemDetail = {
+  code: 'malformed_response',
+  title: 'Некорректный ответ сервера',
+  message: 'Сервер вернул неожиданный ответ. Обновите страницу и попробуйте снова.',
+}
+
+export const unknownErrorMessage = 'Не удалось выполнить запрос. Проверьте соединение и попробуйте снова.'
+
 export function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError'
 }
 
+const getResponseStatus = (error: unknown): number | undefined => {
+  if (typeof error !== 'object' || error === null || !('status' in error)) {
+    return undefined
+  }
+
+  return (error as Response).status
+}
+
 export function isNotFoundError(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'status' in error && (error as Response).status === 404
+  return getResponseStatus(error) === 404
+}
+
+export function isCancelledError(error: unknown): boolean {
+  if (isAbortError(error) || getResponseStatus(error) === CANCELLED_STATUS) {
+    return true
+  }
+
+  if (typeof error !== 'object' || error === null || !('error' in error)) {
+    return false
+  }
+
+  return isAbortError((error as HttpResponse<unknown, unknown>).error)
 }
 
 /** Отменённый запрос и отсутствующий ресурс повторять бессмысленно, остальное — одна попытка. */
 export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
-  if (isAbortError(error) || isNotFoundError(error)) {
+  if (isCancelledError(error) || isNotFoundError(error)) {
     return false
   }
 
@@ -61,6 +92,10 @@ export function errorResponseToMessage(error?: ProblemDetail | ValidationProblem
 }
 
 export const getApiErrorBody = (error: unknown): ProblemDetail | ValidationProblem | null => {
+  if (isValidationProblem(error) || isProblemDetail(error)) {
+    return error
+  }
+
   if (typeof error !== 'object' || error === null || !('error' in error)) {
     return null
   }
@@ -72,4 +107,16 @@ export const getApiErrorBody = (error: unknown): ProblemDetail | ValidationProbl
   }
 
   return null
+}
+
+/**
+ * Клиент из OpenAPI не различает «пустое тело» и «тело не распарсилось»: при статусе 2xx он в обоих
+ * случаях отдаёт data: null. Без этой проверки экран получает пустые данные вместо состояния ошибки.
+ */
+export function unwrapApiData<T>(response: HttpResponse<T, unknown>): T {
+  if (response.data == null) {
+    throw malformedResponseProblem
+  }
+
+  return response.data
 }

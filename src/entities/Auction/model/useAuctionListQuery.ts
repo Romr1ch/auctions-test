@@ -2,7 +2,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 
 import { auctionKeys, sameAuctionListFiltersExceptPage } from '@/entities/Auction'
 import { AuctionListRequest } from '@/openapi/Api'
-import { api, shouldRetryQuery } from '@/shared/api'
+import { api, shouldRetryQuery, unwrapApiData } from '@/shared/api'
 
 /** Страница берётся с запасом, чтобы одним запросом закрыть агрегаты и справочники по списку. */
 const overviewFilters: AuctionListRequest = { page: 1, per_page: 100 }
@@ -10,7 +10,7 @@ const overviewFilters: AuctionListRequest = { page: 1, per_page: 100 }
 export const auctionListQueryOptions = (filters: AuctionListRequest = {}) =>
   queryOptions({
     queryKey: auctionKeys.list(filters),
-    queryFn: ({ signal }) => api.auctions.listAuctions(filters, { signal }).then(({ data }) => data),
+    queryFn: ({ signal }) => api.auctions.listAuctions(filters, { signal }).then(unwrapApiData),
     placeholderData: (previousData, previousQuery) => {
       if (!previousData || !previousQuery) {
         return undefined

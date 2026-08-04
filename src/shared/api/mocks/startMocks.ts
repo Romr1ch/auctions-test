@@ -1,6 +1,8 @@
+import { setRequestGate } from '@/shared/api'
 import { shouldEnableMocks } from '@/shared/lib'
 
 import { worker } from './browser'
+import { ensureMockingActive, markMockingActive } from './keepMockingActive'
 
 export const startMocks = async () => {
   await worker.start({
@@ -9,6 +11,9 @@ export const startMocks = async () => {
       url: '/mockServiceWorker.js',
     },
   })
+
+  markMockingActive()
+  setRequestGate(ensureMockingActive)
 }
 
 if (typeof window !== 'undefined' && shouldEnableMocks()) {

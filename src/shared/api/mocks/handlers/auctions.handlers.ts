@@ -12,6 +12,17 @@ const BASE_URL = '/api/v1'
 
 const predicate = (path: string): string => `${BASE_URL}${path}`
 
+/** Тело обязательно: клиент из OpenAPI парсит его как JSON и на пустом падает с невнятной ошибкой. */
+const cancelledResponse = () =>
+  HttpResponse.json(
+    {
+      code: 'request_cancelled',
+      title: 'Запрос отменён',
+      message: 'Запрос был отменён клиентом',
+    },
+    { status: 499 },
+  )
+
 const parseListRequestBody = async (request: Request): Promise<AuctionListRequest | Response> => {
   try {
     const rawBody = await request.text()
@@ -42,13 +53,13 @@ export const auctionHandlers = [
     }
 
     if (request.signal.aborted) {
-      return new HttpResponse(null, { status: 499 })
+      return cancelledResponse()
     }
 
     await delay(250)
 
     if (request.signal.aborted) {
-      return new HttpResponse(null, { status: 499 })
+      return cancelledResponse()
     }
 
     const response = filterAuctions(mockDb.auctions, body)

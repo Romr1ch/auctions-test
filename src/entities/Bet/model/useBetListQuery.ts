@@ -1,13 +1,13 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 
 import { betKeys, BetListParams } from '@/entities/Bet'
-import { api, shouldRetryQuery } from '@/shared/api'
+import { api, shouldRetryQuery, unwrapApiData } from '@/shared/api'
 
 export const betListQueryOptions = (auctionUuid: string, params: BetListParams = {}) =>
   queryOptions({
     queryKey: betKeys.list(auctionUuid, params),
     queryFn: ({ signal }) =>
-      api.auctions.listBets(auctionUuid, { all: params.all === true }, { signal }).then(({ data }) => data),
+      api.auctions.listBets(auctionUuid, { all: params.all === true }, { signal }).then(unwrapApiData),
     retry: shouldRetryQuery,
   })
 
