@@ -1,5 +1,7 @@
 # SPA «Грузовые аукционы»
 
+Проект можно посмотреть вживую: https://auctions-test-drab.vercel.app
+
 Frontend для работы с грузовыми аукционами по OpenAPI-схеме `openapi.auctions.v0.json`.
 
 ![Список аукционов — скриншот приложения](./preview-picture.png)
