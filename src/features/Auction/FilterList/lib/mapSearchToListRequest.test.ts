@@ -76,6 +76,17 @@ describe('mapSearchToListRequest', () => {
     expect(request.status).toBeUndefined()
   })
 
+  it('drops values that are not part of the API enums', () => {
+    const request = mapSearchToListRequest({
+      ...defaultAuctionListSearch,
+      auc_types: `${AuctionType.Up},garbage,${AuctionType.Unknown}`,
+      user_status: `${TradingStatus.Leading},garbage`,
+    })
+
+    expect(request.auc_type).toEqual([AuctionType.Up])
+    expect(request.status).toEqual([TradingStatus.Leading])
+  })
+
   it('maps user_status when quick is all', () => {
     expect(
       mapSearchToListRequest({

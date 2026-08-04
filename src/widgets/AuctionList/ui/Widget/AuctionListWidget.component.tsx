@@ -53,7 +53,10 @@ export const AuctionListWidget: FC = () => {
     <div className='min-h-dvh bg-background text-foreground'>
       <AuctionListHeader />
       <main className='mx-auto w-full max-w-7xl px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-16'>
-        <AuctionListStatsStrip stats={stats.data ?? emptyStats} />
+        <AuctionListStatsStrip
+          stats={stats.data ?? emptyStats}
+          isLoading={stats.data === undefined && (stats.isPending || stats.isFetching)}
+        />
         <div className='mt-6 flex items-center justify-between lg:hidden'>
           <h1 className='text-lg font-semibold tracking-tight'>Аукционы</h1>
         </div>

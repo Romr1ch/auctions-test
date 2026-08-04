@@ -4,8 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 
 import { AuctionDetailPageShell } from '@/entities/Auction'
 import { to } from '@/shared/lib'
-
-import { AuctionDetailContent } from '../Content'
+import { AuctionDetailContent } from '@/widgets/AuctionDetail'
 
 export interface AuctionDetailWidgetProps {
   auctionUuid: string

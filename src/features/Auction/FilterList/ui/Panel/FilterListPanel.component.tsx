@@ -9,6 +9,7 @@ import {
   AuctionListSearch,
   auctionStatusFilterOptions,
   auctionTypeFilterOptions,
+  userStatusFilterOptions,
 } from '@/features/Auction/FilterList'
 import { parseCsv } from '@/shared/lib'
 import { SectionTitle } from '@/shared/ui'
@@ -34,6 +35,7 @@ export const AuctionFilterListPanel: FC<AuctionFilterListPanelProps> = ({
 
   const selectedStatuses = parseCsv(draft.statuses)
   const selectedAucTypes = parseCsv(draft.auc_types)
+  const selectedUserStatuses = parseCsv(draft.user_status)
 
   const cargoNumChange = (cargoNum: string) => {
     onDraftChange({ ...draft, cargo_num: cargoNum })
@@ -45,6 +47,10 @@ export const AuctionFilterListPanel: FC<AuctionFilterListPanelProps> = ({
 
   const aucTypesChange = (values: string[]) => {
     onDraftChange({ ...draft, auc_types: values.join(',') })
+  }
+
+  const userStatusChange = (values: string[]) => {
+    onDraftChange({ ...draft, user_status: values.join(',') })
   }
 
   const loadCityChange = (value: string) => {
@@ -131,6 +137,30 @@ export const AuctionFilterListPanel: FC<AuctionFilterListPanelProps> = ({
           onChange={aucTypesChange}
         >
           {auctionTypeFilterOptions.map((option) => (
+            <Checkbox
+              key={option.value}
+              value={option.value}
+            >
+              <Checkbox.Content>
+                <Checkbox.Control>
+                  <Checkbox.Indicator />
+                </Checkbox.Control>
+                {option.label}
+              </Checkbox.Content>
+            </Checkbox>
+          ))}
+        </CheckboxGroup>
+      </section>
+      <Separator />
+      <section className='flex flex-col gap-3'>
+        <SectionTitle>Мой статус в торгах</SectionTitle>
+        <CheckboxGroup
+          aria-label='Мой статус в торгах'
+          className='gap-2.5'
+          value={selectedUserStatuses}
+          onChange={userStatusChange}
+        >
+          {userStatusFilterOptions.map((option) => (
             <Checkbox
               key={option.value}
               value={option.value}

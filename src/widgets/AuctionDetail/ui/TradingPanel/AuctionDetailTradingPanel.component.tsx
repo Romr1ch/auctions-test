@@ -4,7 +4,7 @@ import { Check } from 'lucide-react'
 
 import { AuctionDetailField, bidMeasurementTypeLabel } from '@/entities/Auction'
 import { AuctionShowResponse } from '@/openapi/Api'
-import { formatPriceRub } from '@/shared/lib'
+import { formatDateTime, formatPriceRub } from '@/shared/lib'
 import { SectionTitle } from '@/shared/ui'
 
 export interface AuctionDetailTradingPanelProps {
@@ -49,6 +49,20 @@ export const AuctionDetailTradingPanel: FC<AuctionDetailTradingPanelProps> = ({ 
           label='Единица'
           value={measurementLabel ?? '—'}
         />
+        <AuctionDetailField
+          label='Начало торгов'
+          value={formatDateTime(trading.start_time)}
+        />
+        <AuctionDetailField
+          label='Окончание торгов'
+          value={formatDateTime(trading.stop_time)}
+        />
+        {trading.allow_counter_bets != null ? (
+          <AuctionDetailField
+            label='Встречные ставки'
+            value={trading.allow_counter_bets ? 'Разрешены' : 'Запрещены'}
+          />
+        ) : null}
       </div>
       {trading.can_set_bet === false ? (
         <p className='mt-4 rounded-lg border border-border/70 bg-surface-tertiary px-3 py-2 text-sm text-muted'>

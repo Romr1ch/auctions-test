@@ -56,7 +56,13 @@ export const applyBet = (
     createdAt: new Date().toISOString(),
   })
 
-  const nextBets = recalculateBetPlaces([newBet, ...existingBets], aucType)
+  // Повторная ставка заменяет предыдущую активную ставку пользователя: иначе один участник
+  // занимает несколько мест в рейтинге.
+  const betsWithoutUserActiveBet = existingBets.filter(
+    (bet) => bet.is_rejected || bet.subscriber_id !== CURRENT_USER_SUBSCRIBER_ID,
+  )
+
+  const nextBets = recalculateBetPlaces([newBet, ...betsWithoutUserActiveBet], aucType)
   betsByAuction.set(auctionUuid, nextBets)
 
   const userBet = nextBets.find((bet) => bet.subscriber_id === CURRENT_USER_SUBSCRIBER_ID && !bet.is_rejected)

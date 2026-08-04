@@ -1,6 +1,6 @@
 import { FC } from 'react'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { TanStackRouterDevtools } from '@tanstack/router-devtools'
+import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 
 export const Devtools: FC = () => {
   if (!import.meta.env.DEV) {

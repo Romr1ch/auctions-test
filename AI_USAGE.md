@@ -33,9 +33,15 @@
 
 - **`RouterButton` через `createLink(Button)`** — исправление SPA-навигации (без `<a><button>` и full page reload)
 - **`AuctionDetailPageShell`** — устранение дублирования detail/bet/bets виджетов
-- **`getAuctionQueryViewState` / `getBetQueryViewState`** — единая модель loading/error/empty
+- **`useQueryView`** в `shared/lib` + `useAuctionDetailQueryView` / `useBetListQueryView` — единая модель
+  loading/error/empty вместо копий состояний в каждом виджете
+- **`warmUpQueries` в лоадерах роутера** — ошибка запроса не подменяет страницу error boundary роутера,
+  состояния «не найдено» и «повторить» остаются внутри виджета
 - **QueryClient на `window` в dev** — стабильность кэша при HMR
 - **Abort/retry для list/detail query** — fix пагинации и «пустой» страницы после переключения вкладок
+- **`requestGate` + `keepMockingActive`** — service worker MSW засыпает в фоновой вкладке, поэтому запрос
+  ждёт повторной активации перехвата вместо получения HTML от dev-сервера
+- **`unwrapApiData`** — `data: null` из клиента превращается в понятную ошибку, а не в пустой экран
 - **Синхронизация Zod-схемы ставки с MSW-validator** — одинаковые правила на клиенте и в моках
 - **Вынос `isStepValid` и toast в `shared/lib`** — переиспользование без нарушения FSD
 
@@ -62,17 +68,31 @@ AI использовался для первичной генерации ко�
 - **MobX для server state** — достаточно TanStack Query
 - **`<Link><Button>`** — invalid HTML, ломал клиентскую навигацию
 - **`shared/model` для toast** — перенесено в `shared/lib`
-- **Дублирование error/loading UI** в каждом виджете — вынесено в shell и shared query-states
+- **Дублирование error/loading UI** в каждом виджете — вынесено в shell и `useQueryView`
+- **FSD-правила в ESLint (`no-restricted-imports`)** — конфликтуют с принятыми в проекте абсолютными
+  импортами, границы контролируются на ревью
 - **Избыточные абстракции** — оставлен минимальный scope, без лишних прослоек
+
+## Риски AI-подхода и как они закрывались
+
+| Риск | Как проявлялся | Как закрывался |
+|---|---|---|
+| Выдуманные поля DTO | AI дописывал в UI поля, которых нет в схеме (например, `operation_type` у точки маршрута) | `strict`-типы + `npm run typecheck` на сгенерированном клиенте, сверка с `openapi.auctions.v0.json` |
+| Правдоподобная, но неверная бизнес-логика | Шаг ставки считался от текущей цены, а не от доступной; `hide_bets_history` не гасил CTA | Unit-тесты на мапперы и схемы, ручные сценарии из README |
+| Дублирование вместо переиспользования | Одинаковые loading/error-блоки в каждом виджете, копии `isAbortError` | Ревью на дубли, вынос в `shared` (`useQueryView`, `shouldRetryQuery`) |
+| Размывание границ FSD | Импорты через собственный barrel, `shared`, зависящий от `entities` | Ручной проход по слоям, перенос утилит в `shared/lib` |
+| Моки «удобнее» контракта | Пустое тело на отменённый запрос, отсутствие 422 на list, `application/json` вместо `problem+json` | Приведение моков к схемам `ProblemDetail` / `ValidationProblem` |
+| Комментарии-пересказ кода | Комментарии вида «получаем данные» | Оставлены только пояснения неочевидных ограничений |
+| Незаметная деградация мелочей | Файлы с одиночным `CR` вместо переводов строк, «мёртвые» зависимости в `package.json` | Явная проверка репозитория перед финальным прогоном |
 
 ## Что проверялось особенно внимательно
 
 - Контракт OpenAPI и соответствие UI полям DTO
 - Валидация ставки: min / max / step / available для Up и Down
 - Invalidation и консистентность MSW-store после POST bets
-- Пагинация: abort, 404, placeholderData при смене только page
-- DTO-ограничения: `can_set_bet`, `hide_bets_history`, скрытие адресов и цены
-- Dev-стабильность: HMR, bfcache, MSW worker
+- Пагинация: abort, 404, placeholderData при смене только page, скелетоны незакешированных страниц
+- DTO-ограничения: `can_set_bet`, `hide_bets_history`, `hide_places`, скрытие адресов и цены
+- Dev-стабильность: HMR, bfcache, засыпающий service worker MSW
 - Визуальная целостность на «грязных» данных, а не только на идеальном нейросетевом макете
 
 ## Что улучшил бы за ещё один день

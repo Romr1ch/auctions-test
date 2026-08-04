@@ -33,6 +33,8 @@ export const AuctionListGrid: FC<AuctionListGridProps> = ({ search, onResetFilte
   const isPageLoading = list.isPending || list.isPlaceholderData
   const currentPage = isPageLoading ? search.page : (meta?.current_page ?? search.page)
   const showErrorState = list.isError && !list.data && !list.isFetching
+  /** Данные в кэше есть, но последнее обновление упало: молча показывать устаревший список нельзя. */
+  const showStaleWarning = list.isError && Boolean(list.data) && !list.isFetching
 
   const setQuickFilter = (quick: AuctionListSearch['quick']) => {
     void navigate({
@@ -123,6 +125,21 @@ export const AuctionListGrid: FC<AuctionListGridProps> = ({ search, onResetFilte
         onQuickChange={setQuickFilter}
         isFetching={list.isFetching}
       />
+
+      {showStaleWarning ? (
+        <Card className='mt-5 flex flex-col gap-3 border-warning/50 p-4 sm:flex-row sm:items-center sm:justify-between'>
+          <div>
+            <p className='text-sm font-medium'>Не удалось обновить список</p>
+            <p className='mt-1 text-sm text-muted'>Показаны данные из кэша — они могли устареть.</p>
+          </div>
+          <Button
+            variant='outline'
+            onPress={retry}
+          >
+            Обновить
+          </Button>
+        </Card>
+      ) : null}
 
       {content}
 

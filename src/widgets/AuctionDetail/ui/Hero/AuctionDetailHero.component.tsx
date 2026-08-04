@@ -27,8 +27,8 @@ export const AuctionDetailHero: FC<AuctionDetailHeroProps> = ({ auctionUuid, det
   const currentPrice = detail.trading.price?.current
   const pricePerKm = detail.trading.price?.price_per_km
   const stepLabel = getAuctionStepLabel(detail.main.auc_type)
-  const cta = getAuctionTradingCta(detail.trading)
   const hideBetsHistory = isAuctionBetsHistoryHidden(detail)
+  const cta = getAuctionTradingCta(detail.trading, hideBetsHistory)
 
   const ctaLink =
     cta.href === 'bet'

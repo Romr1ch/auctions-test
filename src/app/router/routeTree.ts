@@ -1,10 +1,10 @@
-import { FC } from 'react'
 import { createRootRouteWithContext, createRoute, redirect, stripSearchParams } from '@tanstack/react-router'
 
 import { queryClient } from '@/app/lib'
-import { Providers } from '@/app/providers'
-import { /*Devtools,*/ Layout } from '@/app/ui'
-import { auctionDetailQueryOptions } from '@/entities/Auction'
+// Точечный импорт вместо barrel: `@/app/ui` тянет App, который импортирует роутер, и в цикле
+// RootLayout ещё не инициализирован к моменту создания корневого маршрута.
+import { RootLayout } from '@/app/ui/RootLayout'
+import { auctionDetailQueryOptions, isAuctionBetsHistoryHidden } from '@/entities/Auction'
 import { betListQueryOptions } from '@/entities/Bet'
 import { parseAuctionListSearch } from '@/features/Auction/FilterList'
 import { AuctionBetPage } from '@/pages/AuctionBet'
@@ -12,13 +12,6 @@ import { AuctionBetsPage } from '@/pages/AuctionBets'
 import { AuctionDetailPage } from '@/pages/AuctionDetail'
 import { AuctionListPage } from '@/pages/AuctionList'
 import { defaultAuctionListSearch, RoutePath } from '@/shared/lib'
-
-const RootLayout: FC = () => (
-  <Providers>
-    <Layout />
-    {/*<Devtools />*/}
-  </Providers>
-)
 
 export interface RouterContext {
   queryClient: typeof queryClient
@@ -30,6 +23,14 @@ export interface RouterContext {
  */
 const warmUpQueries = async (promises: Promise<unknown>[]) => {
   await Promise.allSettled(promises)
+}
+
+const warmUpAuctionDetail = async (context: RouterContext, auctionUuid: string) => {
+  const [result] = await Promise.allSettled([
+    context.queryClient.ensureQueryData(auctionDetailQueryOptions(auctionUuid)),
+  ])
+
+  return result.status === 'fulfilled' ? result.value : null
 }
 
 export const rootRoute = createRootRouteWithContext<RouterContext>()({
@@ -57,11 +58,15 @@ export const auctionDetailRoute = createRoute({
 export const auctionBetsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: RoutePath.auctionBets,
-  loader: ({ context, params }) =>
-    warmUpQueries([
-      context.queryClient.ensureQueryData(auctionDetailQueryOptions(params.auctionUuid)),
-      context.queryClient.ensureQueryData(betListQueryOptions(params.auctionUuid, { all: true })),
-    ]),
+  loader: async ({ context, params }) => {
+    const detail = await warmUpAuctionDetail(context, params.auctionUuid)
+
+    if (detail && isAuctionBetsHistoryHidden(detail)) {
+      return
+    }
+
+    await warmUpQueries([context.queryClient.ensureQueryData(betListQueryOptions(params.auctionUuid, { all: true }))])
+  },
   component: AuctionBetsPage,
 })
 

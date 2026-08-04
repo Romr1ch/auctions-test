@@ -1,7 +1,7 @@
 import { FC } from 'react'
 import { Card } from '@heroui/react'
 
-import { AuctionDetailField, paymentDelayTypeLabel } from '@/entities/Auction'
+import { AuctionDetailField, currencyLabel, paymentDelayTypeLabel } from '@/entities/Auction'
 import { AuctionShowResponse } from '@/openapi/Api'
 import { SectionTitle } from '@/shared/ui'
 
@@ -33,6 +33,10 @@ export const AuctionDetailPaymentSection: FC<AuctionDetailPaymentSectionProps> =
         <AuctionDetailField
           label='Предоплата'
           value={payment.prepay ?? '—'}
+        />
+        <AuctionDetailField
+          label='Валюта'
+          value={currencyLabel(payment.currency_code) ?? '—'}
         />
       </div>
     </Card>

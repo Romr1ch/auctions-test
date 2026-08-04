@@ -1,6 +1,7 @@
 export * from './CargoSection'
 export * from './Content'
 export * from './Hero'
+export * from './MainSection'
 export * from './OrganizerSection'
 export * from './PaymentSection'
 export * from './RouteSection'

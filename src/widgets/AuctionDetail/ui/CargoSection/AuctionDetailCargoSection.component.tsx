@@ -2,7 +2,7 @@ import { FC } from 'react'
 import { Card } from '@heroui/react'
 
 import { AuctionDetailField, isAuctionCargoPriceHidden } from '@/entities/Auction'
-import { AuctionShowResponse } from '@/openapi/Api'
+import { AuctionShowResponse, Docs } from '@/openapi/Api'
 import { formatPriceRub } from '@/shared/lib'
 import { SectionTitle } from '@/shared/ui'
 
@@ -18,11 +18,33 @@ const formatBool = (value?: boolean | null) => {
   return value ? 'Да' : 'Нет'
 }
 
+const documentLabels: { key: keyof Docs; label: string }[] = [
+  { key: 'tir', label: 'TIR' },
+  { key: 'cmr', label: 'CMR' },
+  { key: 't1', label: 'T1' },
+  { key: 'med', label: 'Медкнижка' },
+]
+
 export const AuctionDetailCargoSection: FC<AuctionDetailCargoSectionProps> = ({ detail }) => {
   const { cargo } = detail
   const hideCargoPrice = isAuctionCargoPriceHidden(detail.trading)
   const car = cargo.car
   const cargoPrice = cargo.price != null && cargo.price !== '0' ? Number.parseFloat(cargo.price) : null
+
+  const extraRequirements = [
+    { label: 'Класс ADR', value: cargo.adr != null ? String(cargo.adr) : null },
+    { label: 'Ремни', value: cargo.belts != null ? `${cargo.belts} шт` : null },
+    { label: 'Коники', value: cargo.conics != null ? `${cargo.conics} шт` : null },
+    { label: 'Сцепка', value: cargo.coupling != null ? formatBool(cargo.coupling) : null },
+    { label: 'Низкорамник', value: cargo.low_loader != null ? formatBool(cargo.low_loader) : null },
+    { label: 'Догруз', value: cargo.additional_load != null ? formatBool(cargo.additional_load) : null },
+    { label: 'Тип контейнера', value: cargo.container_type ?? null },
+    { label: 'Размер контейнера', value: cargo.container_size ?? null },
+  ].filter((field): field is { label: string; value: string } => field.value !== null)
+
+  const requiredDocuments = documentLabels
+    .filter((document) => cargo.docs?.[document.key])
+    .map((document) => document.label)
 
   return (
     <Card className='p-5'>
@@ -99,6 +121,28 @@ export const AuctionDetailCargoSection: FC<AuctionDetailCargoSectionProps> = ({ 
               />
             ) : null}
           </div>
+        </div>
+      ) : null}
+
+      {extraRequirements.length > 0 ? (
+        <div className='mt-4 border-t border-border/70 pt-4'>
+          <p className='text-xs font-medium text-muted'>Дополнительные требования</p>
+          <div className='mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+            {extraRequirements.map((field) => (
+              <AuctionDetailField
+                key={field.label}
+                label={field.label}
+                value={field.value}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {requiredDocuments.length > 0 ? (
+        <div className='mt-4 border-t border-border/70 pt-4'>
+          <p className='text-xs font-medium text-muted'>Документы</p>
+          <p className='mt-2 text-sm'>{requiredDocuments.join(', ')}</p>
         </div>
       ) : null}
 

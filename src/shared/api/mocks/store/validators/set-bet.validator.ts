@@ -71,10 +71,3 @@ export const validateSetBet = (auction: AuctionShowResponse, body: SetBetRequest
 
   return errors
 }
-
-export const createValidationProblem = (errors: ValidationError[]) => ({
-  code: 'validation_failed' as const,
-  title: 'Ошибка валидации',
-  message: 'Запрос содержит некорректные поля.',
-  errors,
-})

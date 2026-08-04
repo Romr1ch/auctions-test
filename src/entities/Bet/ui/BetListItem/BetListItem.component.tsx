@@ -7,13 +7,14 @@ import { formatDateTime, formatPriceRub } from '@/shared/lib'
 
 export interface BetListItemProps {
   bet: BetItem
+  hidePlace?: boolean
 }
 
 const formatOptionalPrice = (value?: number | null) => {
   return value != null ? formatPriceRub(value) : '—'
 }
 
-export const BetListItem: FC<BetListItemProps> = ({ bet }) => {
+export const BetListItem: FC<BetListItemProps> = ({ bet, hidePlace = false }) => {
   const isRejected = Boolean(bet.is_rejected)
   const cancelReason = bet.cancel_reason?.trim()
 
@@ -25,9 +26,11 @@ export const BetListItem: FC<BetListItemProps> = ({ bet }) => {
       )}
     >
       <div className='flex items-start gap-3 sm:flex-col sm:items-center sm:text-center'>
-        <span className='tnum inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tertiary text-sm font-semibold'>
-          {bet.place ?? '—'}
-        </span>
+        {hidePlace ? null : (
+          <span className='tnum inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tertiary text-sm font-semibold'>
+            {bet.place ?? '—'}
+          </span>
+        )}
         <div className='flex flex-wrap gap-1.5 sm:justify-center'>
           {bet.is_win ? (
             <span className='inline-flex items-center gap-1 rounded-md bg-success-soft px-2 py-0.5 text-xs font-medium text-success-soft-foreground'>
@@ -57,7 +60,7 @@ export const BetListItem: FC<BetListItemProps> = ({ bet }) => {
           {bet.organization_inn ? ` · ИНН ${bet.organization_inn}` : ''}
         </p>
         <p className='text-xs text-muted'>{formatDateTime(bet.created_at)}</p>
-        {isRejected && cancelReason ? <p className='text-sm text-danger'>Причина отмены: {cancelReason}</p> : null}
+        {isRejected ? <p className='text-sm text-danger'>Причина отмены: {cancelReason || 'не указана'}</p> : null}
       </div>
 
       <div className='space-y-1 sm:text-right'>

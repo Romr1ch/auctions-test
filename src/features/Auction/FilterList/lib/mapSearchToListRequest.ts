@@ -4,6 +4,17 @@ import { auctionStatusToNumeric, parseCsv } from '@/shared/lib'
 
 const perPage = 6
 
+type RequestableAucType = Exclude<AuctionType, AuctionType.Unknown>
+
+/** Значения приходят из URL, поэтому мусорные строки отбрасываем, а не отправляем в запрос. */
+const isRequestableAucType = (value: string): value is RequestableAucType => {
+  return Object.values(AuctionType).includes(value as AuctionType) && value !== AuctionType.Unknown
+}
+
+const isTradingStatus = (value: string): value is TradingStatus => {
+  return Object.values(TradingStatus).includes(value as TradingStatus)
+}
+
 const quickFilterToRequest = (quick: AuctionListSearch['quick']): Partial<AuctionListRequest> => {
   switch (quick) {
     case 'leading':
@@ -44,16 +55,16 @@ export const mapSearchToListRequest = (search: AuctionListSearch): AuctionListRe
     request.statuses = statuses
   }
 
-  const userStatus = parseCsv(search.user_status) as TradingStatus[]
+  const userStatus = parseCsv(search.user_status).filter(isTradingStatus)
 
   if (userStatus.length > 0 && search.quick === 'all') {
     request.status = userStatus
   }
 
-  const aucTypes = parseCsv(search.auc_types) as AuctionType[]
+  const aucTypes = parseCsv(search.auc_types).filter(isRequestableAucType)
 
   if (aucTypes.length > 0) {
-    request.auc_type = aucTypes.filter((type) => type !== AuctionType.Unknown)
+    request.auc_type = aucTypes
   }
 
   return request
@@ -90,4 +101,13 @@ export const auctionTypeFilterOptions = [
   { value: AuctionType.Up, label: 'Повышение' },
   { value: AuctionType.Down, label: 'Понижение' },
   { value: AuctionType.FixPrice, label: 'Фикс. цена' },
+]
+
+/** Только те значения TradingStatus, которые может вернуть list-DTO. */
+export const userStatusFilterOptions = [
+  { value: TradingStatus.NotParticipating, label: 'Не участвую' },
+  { value: TradingStatus.Leading, label: 'Лидирую' },
+  { value: TradingStatus.Losing, label: 'Перебит' },
+  { value: TradingStatus.Winner, label: 'Победитель' },
+  { value: TradingStatus.Confirmed, label: 'Подтверждён' },
 ]

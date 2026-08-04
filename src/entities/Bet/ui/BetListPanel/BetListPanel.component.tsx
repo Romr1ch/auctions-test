@@ -5,9 +5,10 @@ import { BetListEmptyState, BetListItem, BetListQueryError, BetListSkeleton, use
 
 export interface BetListPanelProps {
   auctionUuid: string
+  hidePlaces?: boolean
 }
 
-export const BetListPanel: FC<BetListPanelProps> = ({ auctionUuid }) => {
+export const BetListPanel: FC<BetListPanelProps> = ({ auctionUuid, hidePlaces = false }) => {
   const { betsQuery, bets, stats, isEmpty, showInitialLoading, showErrorState, showEmptyFallback, retry } =
     useBetListQueryView(auctionUuid)
 
@@ -45,6 +46,7 @@ export const BetListPanel: FC<BetListPanelProps> = ({ auctionUuid }) => {
           <BetListItem
             key={bet.id ?? `${bet.subscriber_id}-${bet.created_at}`}
             bet={bet}
+            hidePlace={hidePlaces}
           />
         ))}
       </Card>

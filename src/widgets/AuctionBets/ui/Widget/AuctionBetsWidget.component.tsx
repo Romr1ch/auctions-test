@@ -38,7 +38,14 @@ export const AuctionBetsWidget: FC<AuctionBetsWidgetProps> = ({ auctionUuid }) =
               <SectionTitle>История ставок</SectionTitle>
               <p className='mt-1 font-mono text-xs text-muted'>№ {detail.main.cargo_num ?? '—'}</p>
             </div>
-            {hideHistory ? <BetListHiddenState /> : <BetListPanel auctionUuid={auctionUuid} />}
+            {hideHistory ? (
+              <BetListHiddenState />
+            ) : (
+              <BetListPanel
+                auctionUuid={auctionUuid}
+                hidePlaces={Boolean(detail.trading.hide_places)}
+              />
+            )}
           </div>
         )
       }}

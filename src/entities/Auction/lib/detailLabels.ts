@@ -14,3 +14,21 @@ export const bidMeasurementTypeLabel: Partial<Record<BidMeasurementType, string>
   [BidMeasurementType.PerRoute]: 'за рейс',
   [BidMeasurementType.PerKm]: 'за км',
 }
+
+/** Коды ISO 4217 numeric, которые приходят в payment.currency_code и cargo.currency. */
+const currencyLabelByCode: Record<string, string> = {
+  643: 'RUB',
+  840: 'USD',
+  978: 'EUR',
+  933: 'BYN',
+  398: 'KZT',
+  156: 'CNY',
+}
+
+export const currencyLabel = (code?: string | number | null) => {
+  if (code == null || code === '') {
+    return null
+  }
+
+  return currencyLabelByCode[String(code)] ?? String(code)
+}

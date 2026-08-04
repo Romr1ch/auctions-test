@@ -1,27 +1,49 @@
 import { delay, http, HttpResponse } from 'msw'
 
-import { AuctionListRequest, SetBetRequest } from '@/openapi/Api'
+import { AuctionListRequest, AuctionShowResponse, ProblemDetail, SetBetRequest, ValidationProblem } from '@/openapi/Api'
 import { mockDb } from '@/shared/api/mocks'
 
 import { applyBet } from '../store/selectors/apply-bet'
 import { detailToListItem } from '../store/selectors/detail-to-list-item'
 import { filterAuctions } from '../store/selectors/filter-auctions'
-import { createValidationProblem, validateSetBet } from '../store/validators/set-bet.validator'
+import { validateListRequest } from '../store/validators/list-request.validator'
+import { validateSetBet } from '../store/validators/set-bet.validator'
+import { createValidationProblem } from '../store/validators/validation-problem'
 
 const BASE_URL = '/api/v1'
 
 const predicate = (path: string): string => `${BASE_URL}${path}`
 
+/** Ошибки API описаны схемами ProblemDetail и ValidationProblem, поэтому отдаём их как problem+json. */
+const problemResponse = (problem: ProblemDetail | ValidationProblem, status: number) =>
+  HttpResponse.json(problem, {
+    status,
+    headers: { 'Content-Type': 'application/problem+json' },
+  })
+
+const notFoundResponse = () =>
+  problemResponse(
+    {
+      code: 'resource_not_found',
+      title: 'Не найдено',
+      message: 'Аукцион не найден',
+    },
+    404,
+  )
+
 /** Тело обязательно: клиент из OpenAPI парсит его как JSON и на пустом падает с невнятной ошибкой. */
 const cancelledResponse = () =>
-  HttpResponse.json(
+  problemResponse(
     {
       code: 'request_cancelled',
       title: 'Запрос отменён',
       message: 'Запрос был отменён клиентом',
     },
-    { status: 499 },
+    499,
   )
+
+const isBetsHistoryHidden = (auction: AuctionShowResponse) =>
+  Boolean(auction.trading.hide_bets_history ?? auction.hide_bets_history)
 
 const parseListRequestBody = async (request: Request): Promise<AuctionListRequest | Response> => {
   try {
@@ -33,13 +55,13 @@ const parseListRequestBody = async (request: Request): Promise<AuctionListReques
 
     return JSON.parse(rawBody) as AuctionListRequest
   } catch {
-    return HttpResponse.json(
+    return problemResponse(
       {
         code: 'bad_request',
         title: 'Некорректный запрос',
         message: 'Не удалось прочитать тело запроса',
       },
-      { status: 400 },
+      400,
     )
   }
 }
@@ -50,6 +72,12 @@ export const auctionHandlers = [
 
     if (body instanceof Response) {
       return body
+    }
+
+    const validationErrors = validateListRequest(body)
+
+    if (validationErrors.length > 0) {
+      return problemResponse(createValidationProblem(validationErrors), 422)
     }
 
     if (request.signal.aborted) {
@@ -72,14 +100,7 @@ export const auctionHandlers = [
     const auction = mockDb.auctions.get(auctionUuid)
 
     if (!auction) {
-      return HttpResponse.json(
-        {
-          code: 'resource_not_found',
-          title: 'Не найдено',
-          message: 'Аукцион не найден',
-        },
-        { status: 404 },
-      )
+      return notFoundResponse()
     }
 
     return HttpResponse.json(auction)
@@ -90,14 +111,11 @@ export const auctionHandlers = [
     const auction = mockDb.auctions.get(auctionUuid)
 
     if (!auction) {
-      return HttpResponse.json(
-        {
-          code: 'resource_not_found',
-          title: 'Не найдено',
-          message: 'Аукцион не найден',
-        },
-        { status: 404 },
-      )
+      return notFoundResponse()
+    }
+
+    if (isBetsHistoryHidden(auction)) {
+      return HttpResponse.json({ bets: [] })
     }
 
     const url = new URL(request.url)
@@ -118,21 +136,14 @@ export const auctionHandlers = [
     const auction = mockDb.auctions.get(auctionUuid)
 
     if (!auction) {
-      return HttpResponse.json(
-        {
-          code: 'resource_not_found',
-          title: 'Не найдено',
-          message: 'Аукцион не найден',
-        },
-        { status: 404 },
-      )
+      return notFoundResponse()
     }
 
     const body = (await request.json()) as SetBetRequest
     const errors = validateSetBet(auction, body)
 
     if (errors.length > 0) {
-      return HttpResponse.json(createValidationProblem(errors), { status: 422 })
+      return problemResponse(createValidationProblem(errors), 422)
     }
 
     const updated = applyBet(auctionUuid, mockDb.auctions, mockDb.bets, body)

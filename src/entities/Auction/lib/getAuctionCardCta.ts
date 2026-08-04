@@ -14,11 +14,11 @@ interface AuctionTradingCtaSource {
   your?: { bet?: boolean } | null
 }
 
-export const getAuctionTradingCta = (trading?: AuctionTradingCtaSource): AuctionCardCta => {
+export const getAuctionTradingCta = (trading?: AuctionTradingCtaSource, hideBetsHistory = false): AuctionCardCta => {
   const userStatus = trading?.status_mobile
 
   if (!trading?.can_set_bet) {
-    if (userStatus === TradingStatus.Winner || trading?.your?.bet) {
+    if (!hideBetsHistory && (userStatus === TradingStatus.Winner || trading?.your?.bet)) {
       return { label: 'Смотреть ставки', disabled: false, variant: 'secondary', href: 'bets' }
     }
 

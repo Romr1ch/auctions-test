@@ -1,13 +1,15 @@
 import { FC } from 'react'
 
 import { AuctionShowResponse } from '@/openapi/Api'
-
-import { AuctionDetailCargoSection } from '../CargoSection'
-import { AuctionDetailHero } from '../Hero'
-import { AuctionDetailOrganizerSection } from '../OrganizerSection'
-import { AuctionDetailPaymentSection } from '../PaymentSection'
-import { AuctionDetailRouteSection } from '../RouteSection'
-import { AuctionDetailTradingPanel } from '../TradingPanel'
+import {
+  AuctionDetailCargoSection,
+  AuctionDetailHero,
+  AuctionDetailMainSection,
+  AuctionDetailOrganizerSection,
+  AuctionDetailPaymentSection,
+  AuctionDetailRouteSection,
+  AuctionDetailTradingPanel,
+} from '@/widgets/AuctionDetail'
 
 export interface AuctionDetailContentProps {
   auctionUuid: string
@@ -24,6 +26,7 @@ export const AuctionDetailContent: FC<AuctionDetailContentProps> = ({ auctionUui
 
       <div className='grid gap-6 lg:grid-cols-3'>
         <div className='space-y-6 lg:col-span-2'>
+          <AuctionDetailMainSection detail={detail} />
           <AuctionDetailRouteSection detail={detail} />
           <AuctionDetailCargoSection detail={detail} />
           <AuctionDetailPaymentSection detail={detail} />
