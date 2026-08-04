@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { parseAuctionListSearch } from '@/features/Auction/FilterList'
 import { defaultAuctionListSearch } from '@/shared/lib'
-
-import { parseAuctionListSearch } from './auctionListSearchSchema'
 
 describe('parseAuctionListSearch', () => {
   it('returns defaults for empty search', () => {

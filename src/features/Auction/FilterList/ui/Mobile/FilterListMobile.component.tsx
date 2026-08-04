@@ -2,9 +2,7 @@ import { FC, useEffect } from 'react'
 import { Drawer, useOverlayState } from '@heroui/react'
 import { SlidersHorizontal, X } from 'lucide-react'
 
-import { AuctionListSearch } from '../../model'
-import { AuctionFilterListPanel } from '../Panel'
-import { AuctionFilterListPanelActions } from '../PanelActions'
+import { AuctionFilterListPanel, AuctionFilterListPanelActions, AuctionListSearch } from '@/features/Auction/FilterList'
 
 export interface AuctionFilterListMobileProps {
   activeCount: number

@@ -1,10 +1,8 @@
 import { FC, ReactNode } from 'react'
 import { cn } from '@heroui/styles'
 
-import { AuctionDetailQueryError, AuctionDetailSkeleton } from '@/entities/Auction'
+import { AuctionDetailQueryError, AuctionDetailSkeleton, useAuctionDetailQueryView } from '@/entities/Auction'
 import { AuctionShowResponse } from '@/openapi/Api'
-
-import { useAuctionDetailQueryView } from '../../model'
 
 export interface AuctionDetailPageShellProps {
   auctionUuid: string

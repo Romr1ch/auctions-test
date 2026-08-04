@@ -1,7 +1,5 @@
 import { AuctionListItem, AuctionListItemTrading, AuctionShowResponse } from '@/openapi/Api'
 
-export { auctionStatusToNumeric } from '@/entities/Auction/lib/auctionStatusToNumeric'
-
 export const detailToListItem = (detail: AuctionShowResponse): AuctionListItem => {
   const loadRoute = detail.routes[0]
   const unloadRoute = detail.routes[detail.routes.length - 1]

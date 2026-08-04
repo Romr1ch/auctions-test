@@ -1,18 +1,17 @@
 import { ChangeEvent, FC } from 'react'
 import { Checkbox, CheckboxGroup, Input, Separator, Switch } from '@heroui/react'
 
-import { parseCsv } from '@/shared/lib'
-import { SectionTitle } from '@/shared/ui'
-
+import { useAuctionCityListQuery } from '@/entities/Auction'
 import {
+  AuctionFilterListCargoSearch,
+  AuctionFilterListCitySelect,
+  AuctionFilterListPanelActions,
   AuctionListSearch,
   auctionStatusFilterOptions,
   auctionTypeFilterOptions,
-  useAuctionFilterCitiesQuery,
-} from '../../model'
-import { AuctionFilterListCargoSearch } from '../CargoSearch'
-import { AuctionFilterListCitySelect } from '../CitySelect'
-import { AuctionFilterListPanelActions } from '../PanelActions'
+} from '@/features/Auction/FilterList'
+import { parseCsv } from '@/shared/lib'
+import { SectionTitle } from '@/shared/ui'
 
 export interface AuctionFilterListPanelProps {
   draft: AuctionListSearch
@@ -31,7 +30,7 @@ export const AuctionFilterListPanel: FC<AuctionFilterListPanelProps> = ({
   onReset,
   showActions = true,
 }) => {
-  const cities = useAuctionFilterCitiesQuery()
+  const cities = useAuctionCityListQuery()
 
   const selectedStatuses = parseCsv(draft.statuses)
   const selectedAucTypes = parseCsv(draft.auc_types)

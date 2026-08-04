@@ -18,7 +18,6 @@ export const useSetBetMutation = (auctionUuid: string) => {
       void queryClient.invalidateQueries({ queryKey: auctionKeys.lists() })
       void queryClient.invalidateQueries({ queryKey: auctionKeys.detail(auctionUuid) })
       void queryClient.invalidateQueries({ queryKey: betKeys.lists() })
-      void queryClient.invalidateQueries({ queryKey: betKeys.list(auctionUuid) })
     },
   })
 }

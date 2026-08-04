@@ -1,26 +1,12 @@
-import { useEffect } from 'react'
-
 import { useAuctionDetailQuery } from '@/entities/Auction'
-
-import { getAuctionQueryViewState } from '../lib'
+import { useQueryView } from '@/shared/lib'
 
 export const useAuctionDetailQueryView = (auctionUuid: string) => {
   const detail = useAuctionDetailQuery(auctionUuid)
-  const viewState = getAuctionQueryViewState(detail)
-
-  useEffect(() => {
-    if (viewState.showEmptyFallback) {
-      void detail.refetch()
-    }
-  }, [viewState.showEmptyFallback, detail.refetch])
-
-  const retry = () => {
-    void detail.refetch()
-  }
+  const view = useQueryView(detail)
 
   return {
     detail,
-    retry,
-    ...viewState,
+    ...view,
   }
 }

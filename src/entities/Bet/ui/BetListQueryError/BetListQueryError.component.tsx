@@ -1,7 +1,7 @@
 import { FC } from 'react'
 import { Button, Card } from '@heroui/react'
 
-import { errorResponseToMessage, isProblemDetail } from '@/shared/api'
+import { errorResponseToMessage, getApiErrorBody } from '@/shared/api'
 
 export interface BetListQueryErrorProps {
   error: unknown
@@ -9,11 +9,13 @@ export interface BetListQueryErrorProps {
 }
 
 export const BetListQueryError: FC<BetListQueryErrorProps> = ({ error, onRetry }) => {
+  const problem = getApiErrorBody(error)
+
   return (
     <Card className='flex flex-col items-center gap-4 px-6 py-16 text-center'>
       <p className='text-base font-semibold'>Не удалось загрузить ставки</p>
       <p className='text-sm text-muted'>
-        {isProblemDetail(error) ? errorResponseToMessage(error) : 'Проверьте соединение и попробуйте снова.'}
+        {problem ? errorResponseToMessage(problem) : 'Проверьте соединение и попробуйте снова.'}
       </p>
       <Button
         variant='primary'

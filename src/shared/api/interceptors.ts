@@ -3,13 +3,9 @@ import { MutationCache, QueryCache } from '@tanstack/react-query'
 import { HttpResponse, ProblemDetail, ValidationProblem } from '@/openapi/Api'
 import { useToastStore } from '@/shared/lib'
 
-import { errorResponseToMessage } from './errors'
+import { errorResponseToMessage, isAbortError } from './errors'
 
 type ApiErrorResponse = HttpResponse<unknown, ProblemDetail | ValidationProblem>
-
-const isAbortError = (error: unknown) => {
-  return error instanceof DOMException && error.name === 'AbortError'
-}
 
 const isCancelledListRequest = (error: unknown) => {
   if (isAbortError(error)) {

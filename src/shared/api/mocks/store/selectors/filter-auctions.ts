@@ -5,8 +5,9 @@ import {
   AuctionStatus,
   AuctionType,
 } from '@/openapi/Api'
+import { auctionStatusToNumeric } from '@/shared/lib'
 
-import { auctionStatusToNumeric, detailToListItem } from './detail-to-list-item'
+import { detailToListItem } from './detail-to-list-item'
 
 const DEFAULT_PAGE = 1
 const DEFAULT_PER_PAGE = 20

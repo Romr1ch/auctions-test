@@ -1,5 +1,4 @@
-import { defaultAuctionListSearch } from '@/shared/lib'
-
+import { defaultAuctionListSearch } from '../search'
 import { RoutePath } from './routes'
 
 class To {

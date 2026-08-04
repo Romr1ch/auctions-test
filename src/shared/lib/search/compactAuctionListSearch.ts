@@ -1,4 +1,4 @@
-import { defaultAuctionListSearch } from './defaultAuctionListSearch'
+import { defaultAuctionListSearch } from '@/shared/lib'
 
 export const compactAuctionListSearch = <T extends Record<string, unknown>>(search: T): Partial<T> => {
   const result: Partial<T> = {}

@@ -1,32 +1,17 @@
-import { FC, useEffect } from 'react'
+import { FC } from 'react'
 import { Card } from '@heroui/react'
 
-import { BetListEmptyState, BetListQueryError, BetListSkeleton } from '@/entities/Bet'
-
-import { getBetListStats, getBetQueryViewState } from '../../lib'
-import { useBetListQuery } from '../../model'
-import { BetListItem } from '../BetListItem'
+import { BetListEmptyState, BetListItem, BetListQueryError, BetListSkeleton, useBetListQueryView } from '@/entities/Bet'
 
 export interface BetListPanelProps {
   auctionUuid: string
 }
 
 export const BetListPanel: FC<BetListPanelProps> = ({ auctionUuid }) => {
-  const betsQuery = useBetListQuery(auctionUuid, true)
-  const { bets, showInitialLoading, showErrorState, showEmptyFallback } = getBetQueryViewState(betsQuery)
-  const stats = getBetListStats(bets)
+  const { betsQuery, bets, stats, isEmpty, showInitialLoading, showErrorState, showEmptyFallback, retry } =
+    useBetListQueryView(auctionUuid)
 
-  useEffect(() => {
-    if (showEmptyFallback) {
-      void betsQuery.refetch()
-    }
-  }, [showEmptyFallback, betsQuery.refetch])
-
-  const retry = () => {
-    void betsQuery.refetch()
-  }
-
-  if (showInitialLoading) {
+  if (showInitialLoading || showEmptyFallback) {
     return <BetListSkeleton />
   }
 
@@ -39,11 +24,7 @@ export const BetListPanel: FC<BetListPanelProps> = ({ auctionUuid }) => {
     )
   }
 
-  if (showEmptyFallback) {
-    return <BetListSkeleton />
-  }
-
-  if (bets.length === 0) {
+  if (isEmpty) {
     return <BetListEmptyState />
   }
 

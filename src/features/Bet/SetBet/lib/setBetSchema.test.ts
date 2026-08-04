@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { createSetBetSchema, getSetBetDefaultPrice } from '@/features/Bet/SetBet'
 import { AuctionShowResponse, AuctionType } from '@/openapi/Api'
-
-import { createSetBetSchema } from './setBetSchema'
 
 const createDetail = (params: {
   aucType: AuctionType
@@ -93,5 +92,15 @@ describe('createSetBetSchema', () => {
     const result = schema.safeParse({ price: 29750 })
 
     expect(result.success).toBe(false)
+  })
+})
+
+describe('getSetBetDefaultPrice', () => {
+  it('takes the available price as the starting value', () => {
+    expect(getSetBetDefaultPrice(createDetail({ aucType: AuctionType.Up, available: 45500 }))).toBe(45500)
+  })
+
+  it('returns undefined when the auction has no available price', () => {
+    expect(getSetBetDefaultPrice(createDetail({ aucType: AuctionType.Up }))).toBeUndefined()
   })
 })

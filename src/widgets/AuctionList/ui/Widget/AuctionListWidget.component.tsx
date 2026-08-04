@@ -1,6 +1,7 @@
 import { FC, useEffect, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 
+import { useAuctionListStatsQuery } from '@/entities/Auction'
 import {
   AuctionFilterListMobile,
   AuctionFilterListPanel,
@@ -8,7 +9,6 @@ import {
   countActiveFilters,
 } from '@/features/Auction/FilterList'
 import { compactAuctionListSearch, RoutePath } from '@/shared/lib'
-import { useAuctionListStatsQuery } from '@/widgets/AuctionList'
 
 import { AuctionListGrid } from '../Grid'
 import { AuctionListHeader } from '../Header'

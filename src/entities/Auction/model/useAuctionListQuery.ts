@@ -1,17 +1,11 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 
+import { auctionKeys, sameAuctionListFiltersExceptPage } from '@/entities/Auction'
 import { AuctionListRequest } from '@/openapi/Api'
-import { api } from '@/shared/api'
+import { api, shouldRetryQuery } from '@/shared/api'
 
-import { auctionKeys, sameAuctionListFiltersExceptPage } from '../lib'
-
-const isAbortError = (error: unknown) => {
-  return error instanceof DOMException && error.name === 'AbortError'
-}
-
-const isNotFoundError = (error: unknown) => {
-  return typeof error === 'object' && error !== null && 'status' in error && (error as Response).status === 404
-}
+/** Страница берётся с запасом, чтобы одним запросом закрыть агрегаты и справочники по списку. */
+const overviewFilters: AuctionListRequest = { page: 1, per_page: 100 }
 
 export const auctionListQueryOptions = (filters: AuctionListRequest = {}) =>
   queryOptions({
@@ -30,14 +24,11 @@ export const auctionListQueryOptions = (filters: AuctionListRequest = {}) =>
 
       return sameAuctionListFiltersExceptPage(previousFilters as AuctionListRequest, filters) ? previousData : undefined
     },
-    retry: (failureCount, error) => {
-      if (isAbortError(error) || isNotFoundError(error)) {
-        return false
-      }
-
-      return failureCount < 1
-    },
+    retry: shouldRetryQuery,
   })
+
+export const auctionListOverviewQueryOptions = () => auctionListQueryOptions(overviewFilters)
+
 export const useAuctionListQuery = (filters: AuctionListRequest = {}) => {
   return useQuery(auctionListQueryOptions(filters))
 }

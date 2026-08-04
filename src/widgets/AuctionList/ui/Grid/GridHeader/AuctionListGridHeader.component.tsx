@@ -3,10 +3,12 @@ import { Chip } from '@heroui/react'
 import { cn } from '@heroui/styles'
 
 import { AuctionListSearch } from '@/features/Auction/FilterList'
-import { quickFilters } from '@/widgets/AuctionList'
+
+import { quickFilters } from '../../../lib'
 
 export interface AuctionListGridHeaderProps {
-  total: number
+  /** Не задан, пока не получен ни один ответ: показывать «Найдено 0 лотов» до загрузки нельзя. */
+  total?: number
   quick: AuctionListSearch['quick']
   onQuickChange: (quick: AuctionListSearch['quick']) => void
   isFetching?: boolean
@@ -51,8 +53,14 @@ export const AuctionListGridHeader: FC<AuctionListGridHeaderProps> = ({ total, q
         <div>
           <h2 className='text-2xl font-semibold tracking-tight text-balance'>Грузовые аукционы</h2>
           <p className='mt-1 text-sm text-muted'>
-            Найдено <span className='tnum'>{total}</span> лотов
-            {isFetching ? ' · обновление…' : ''}
+            {total == null ? (
+              'Загружаем лоты…'
+            ) : (
+              <>
+                Найдено <span className='tnum'>{total}</span> лотов
+                {isFetching ? ' · обновление…' : ''}
+              </>
+            )}
           </p>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { auctionListQueryOptions, AuctionListStats, computeAuctionListStats } from '@/entities/Auction'
+import { auctionListOverviewQueryOptions, AuctionListStats, computeAuctionListStats } from '@/entities/Auction'
 import { AuctionListResponseBase } from '@/openapi/Api'
 
 export const selectAuctionListStats = (response: AuctionListResponseBase): AuctionListStats => {
@@ -9,7 +9,7 @@ export const selectAuctionListStats = (response: AuctionListResponseBase): Aucti
 
 export const useAuctionListStatsQuery = () => {
   return useQuery({
-    ...auctionListQueryOptions({ per_page: 100, page: 1 }),
+    ...auctionListOverviewQueryOptions(),
     select: selectAuctionListStats,
   })
 }

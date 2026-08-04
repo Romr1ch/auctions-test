@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import { countActiveFilters, mapSearchToListRequest } from '@/features/Auction/FilterList'
 import { AuctionType, TradingStatus } from '@/openapi/Api'
 import { defaultAuctionListSearch } from '@/shared/lib'
-
-import { mapSearchToListRequest } from './mapSearchToListRequest'
 
 describe('mapSearchToListRequest', () => {
   it('maps defaults to list request', () => {
@@ -86,5 +85,33 @@ describe('mapSearchToListRequest', () => {
     ).toMatchObject({
       status: [TradingStatus.Leading, TradingStatus.Losing],
     })
+  })
+})
+
+describe('countActiveFilters', () => {
+  it('returns zero for default search', () => {
+    expect(countActiveFilters(defaultAuctionListSearch)).toBe(0)
+  })
+
+  it('counts each independent filter once', () => {
+    expect(
+      countActiveFilters({
+        ...defaultAuctionListSearch,
+        cargo_num: '00000001002',
+        load_city: 'Москва',
+        is_bidder: true,
+        quick: 'leading',
+      }),
+    ).toBe(4)
+  })
+
+  it('counts a date range as a single filter', () => {
+    expect(
+      countActiveFilters({
+        ...defaultAuctionListSearch,
+        load_date_from: '2026-05-01',
+        load_date_to: '2026-05-31',
+      }),
+    ).toBe(1)
   })
 })

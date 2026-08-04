@@ -1,5 +1,24 @@
 import { HttpResponse, ProblemDetail, ValidationError, ValidationProblem } from '@/openapi/Api'
 
+const MAX_QUERY_RETRIES = 1
+
+export function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError'
+}
+
+export function isNotFoundError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'status' in error && (error as Response).status === 404
+}
+
+/** Отменённый запрос и отсутствующий ресурс повторять бессмысленно, остальное — одна попытка. */
+export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
+  if (isAbortError(error) || isNotFoundError(error)) {
+    return false
+  }
+
+  return failureCount < MAX_QUERY_RETRIES
+}
+
 export function isValidationProblem(error: unknown): error is ValidationProblem {
   return (
     typeof error === 'object' &&

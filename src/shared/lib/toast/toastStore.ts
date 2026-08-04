@@ -16,28 +16,40 @@ interface ToastState {
 
 const toastDurationMs = 4000
 
+const autoDismissTimers = new Map<string, number>()
+
 /**
  * На самом деле, я бы предпочёл использовать уже готовое решение - react-hot-toast библиотеку. Однако, в задании было
  * сказано, чтобы для UI был использован zustand, поэтому решил пойти таким образом.
  */
-export const useToastStore = create<ToastState>((set) => ({
-  toasts: [],
-  push: (message, variant) => {
-    const id = crypto.randomUUID()
+export const useToastStore = create<ToastState>((set) => {
+  const dismiss = (id: string) => {
+    const timer = autoDismissTimers.get(id)
 
-    set((state) => ({
-      toasts: [...state.toasts, { id, message, variant }],
-    }))
+    if (timer !== undefined) {
+      window.clearTimeout(timer)
+      autoDismissTimers.delete(id)
+    }
 
-    window.setTimeout(() => {
-      set((state) => ({
-        toasts: state.toasts.filter((toast) => toast.id !== id),
-      }))
-    }, toastDurationMs)
-  },
-  dismiss: (id) => {
     set((state) => ({
       toasts: state.toasts.filter((toast) => toast.id !== id),
     }))
-  },
-}))
+  }
+
+  return {
+    toasts: [],
+    push: (message, variant) => {
+      const id = crypto.randomUUID()
+
+      set((state) => ({
+        toasts: [...state.toasts, { id, message, variant }],
+      }))
+
+      autoDismissTimers.set(
+        id,
+        window.setTimeout(() => dismiss(id), toastDurationMs),
+      )
+    },
+    dismiss,
+  }
+})

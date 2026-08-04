@@ -1,6 +1,6 @@
 import { AuctionStatus } from '@/openapi/Api'
 
-const auctionStatsToNumeric: Partial<Record<AuctionStatus, number>> = {
+const numericByAuctionStatus: Partial<Record<AuctionStatus, number>> = {
   [AuctionStatus.Planning]: 1,
   [AuctionStatus.Auction]: 2,
   [AuctionStatus.DeterminateWinner]: 3,
@@ -15,5 +15,5 @@ export const auctionStatusToNumeric = (status?: AuctionStatus): number | undefin
     return undefined
   }
 
-  return auctionStatsToNumeric[status]
+  return numericByAuctionStatus[status]
 }

@@ -1,8 +1,8 @@
-import { auctionStatusToNumeric } from '@/entities/Auction'
+import { AuctionListSearch } from '@/features/Auction/FilterList'
 import { AuctionListRequest, AuctionStatus, AuctionType, TradingStatus } from '@/openapi/Api'
-import { parseCsv } from '@/shared/lib'
+import { auctionStatusToNumeric, parseCsv } from '@/shared/lib'
 
-import { AuctionListSearch } from './auctionListSearchSchema'
+const perPage = 6
 
 const quickFilterToRequest = (quick: AuctionListSearch['quick']): Partial<AuctionListRequest> => {
   switch (quick) {
@@ -23,7 +23,7 @@ const quickFilterToRequest = (quick: AuctionListSearch['quick']): Partial<Auctio
 export const mapSearchToListRequest = (search: AuctionListSearch): AuctionListRequest => {
   const request: AuctionListRequest = {
     page: search.page,
-    per_page: 6,
+    per_page: perPage,
     cargo_num: search.cargo_num || undefined,
     load_city: search.load_city || undefined,
     unload_city: search.unload_city || undefined,
@@ -59,32 +59,22 @@ export const mapSearchToListRequest = (search: AuctionListSearch): AuctionListRe
   return request
 }
 
+const filterPresenceChecks: ((search: AuctionListSearch) => boolean)[] = [
+  (search) => Boolean(search.cargo_num),
+  (search) => Boolean(search.statuses),
+  (search) => Boolean(search.user_status),
+  (search) => Boolean(search.auc_types),
+  (search) => Boolean(search.load_city),
+  (search) => Boolean(search.unload_city),
+  (search) => Boolean(search.load_date_from || search.load_date_to),
+  (search) => search.is_available,
+  (search) => search.is_bidder,
+  (search) => search.price_from != null || search.price_to != null,
+  (search) => search.quick !== 'all',
+]
+
 export const countActiveFilters = (search: AuctionListSearch) => {
-  let count = 0
-
-  if (search.cargo_num) count += 1
-
-  if (search.statuses) count += 1
-
-  if (search.user_status) count += 1
-
-  if (search.auc_types) count += 1
-
-  if (search.load_city) count += 1
-
-  if (search.unload_city) count += 1
-
-  if (search.load_date_from || search.load_date_to) count += 1
-
-  if (search.is_available) count += 1
-
-  if (search.is_bidder) count += 1
-
-  if (search.price_from != null || search.price_to != null) count += 1
-
-  if (search.quick !== 'all') count += 1
-
-  return count
+  return filterPresenceChecks.reduce((count, isActive) => (isActive(search) ? count + 1 : count), 0)
 }
 
 export const auctionStatusFilterOptions = [

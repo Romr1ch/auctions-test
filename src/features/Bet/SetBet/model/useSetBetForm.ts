@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 
+import { createSetBetSchema, getSetBetDefaultPrice, SetBetFormValues, useSetBetMutation } from '@/features/Bet/SetBet'
 import { AuctionShowResponse } from '@/openapi/Api'
 import {
   errorResponseToMessage,
@@ -11,9 +12,6 @@ import {
   validationProblemToFieldErrors,
 } from '@/shared/api'
 import { to, useToastStore } from '@/shared/lib'
-
-import { createSetBetSchema, getSetBetDefaultPrice, SetBetFormValues } from './setBetSchema'
-import { useSetBetMutation } from './useSetBetMutation'
 
 export const useSetBetForm = (auctionUuid: string, detail: AuctionShowResponse) => {
   const navigate = useNavigate()

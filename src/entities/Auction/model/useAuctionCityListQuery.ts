@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { auctionListQueryOptions } from '@/entities/Auction'
+import { auctionListOverviewQueryOptions } from '@/entities/Auction'
 import { AuctionListResponseBase } from '@/openapi/Api'
 
-export const selectAuctionFilterCities = (response: AuctionListResponseBase): string[] => {
+export const selectAuctionCityList = (response: AuctionListResponseBase): string[] => {
   const cities = new Set<string>()
 
   for (const item of response.data ?? []) {
@@ -22,9 +22,9 @@ export const selectAuctionFilterCities = (response: AuctionListResponseBase): st
   return [...cities].sort((left, right) => left.localeCompare(right, 'ru'))
 }
 
-export const useAuctionFilterCitiesQuery = () => {
+export const useAuctionCityListQuery = () => {
   return useQuery({
-    ...auctionListQueryOptions({ per_page: 100, page: 1 }),
-    select: selectAuctionFilterCities,
+    ...auctionListOverviewQueryOptions(),
+    select: selectAuctionCityList,
   })
 }

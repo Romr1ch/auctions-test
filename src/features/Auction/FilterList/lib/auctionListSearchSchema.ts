@@ -1,7 +1,5 @@
 import { z } from 'zod'
 
-import { defaultAuctionListSearch } from '@/shared/lib'
-
 export const quickFilterValues = ['all', 'leading', 'losing', 'available'] as const
 
 export const auctionListSearchSchema = z.object({
@@ -28,8 +26,6 @@ export const auctionListSearchSchema = z.object({
 })
 
 export interface AuctionListSearch extends z.infer<typeof auctionListSearchSchema> {}
-
-export { defaultAuctionListSearch }
 
 export const parseAuctionListSearch = (search: Record<string, unknown>): AuctionListSearch => {
   return auctionListSearchSchema.parse(search)

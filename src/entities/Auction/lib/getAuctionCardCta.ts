@@ -1,4 +1,5 @@
 import { AuctionListItem, AuctionListItemMain, AuctionListItemTrading, AuctionType, TradingStatus } from '@/openapi/Api'
+import { to } from '@/shared/lib'
 
 export interface AuctionCardCta {
   label: string
@@ -33,6 +34,18 @@ export const getAuctionTradingCta = (trading?: AuctionTradingCtaSource): Auction
 
 export const getAuctionCardCta = (item: AuctionListItem): AuctionCardCta => {
   return getAuctionTradingCta(item.trading)
+}
+
+export const getAuctionCtaLink = (href: AuctionCardCta['href'], auctionUuid: string) => {
+  if (href === 'bet') {
+    return to.auctionBet(auctionUuid)
+  }
+
+  if (href === 'bets') {
+    return to.auctionBets(auctionUuid)
+  }
+
+  return to.auctionDetail(auctionUuid)
 }
 
 export const getAuctionCardAccentClass = (userStatus?: AuctionListItemTrading['status_mobile']) => {

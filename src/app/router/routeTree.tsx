@@ -24,6 +24,14 @@ export interface RouterContext {
   queryClient: typeof queryClient
 }
 
+/**
+ * Loader только прогревает кэш. Ошибку он не пробрасывает, иначе роутер подменит страницу
+ * своим error boundary вместо состояний «не найдено» и «повторить» внутри виджета.
+ */
+const warmUpQueries = async (promises: Promise<unknown>[]) => {
+  await Promise.allSettled(promises)
+}
+
 export const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: RootLayout,
 })
@@ -41,24 +49,27 @@ export const auctionListRoute = createRoute({
 export const auctionDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: RoutePath.auctionDetail,
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(auctionDetailQueryOptions(params.auctionUuid)),
+  loader: ({ context, params }) =>
+    warmUpQueries([context.queryClient.ensureQueryData(auctionDetailQueryOptions(params.auctionUuid))]),
   component: AuctionDetailPage,
 })
 
 export const auctionBetsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: RoutePath.auctionBets,
-  loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(auctionDetailQueryOptions(params.auctionUuid))
-    await context.queryClient.ensureQueryData(betListQueryOptions(params.auctionUuid, true))
-  },
+  loader: ({ context, params }) =>
+    warmUpQueries([
+      context.queryClient.ensureQueryData(auctionDetailQueryOptions(params.auctionUuid)),
+      context.queryClient.ensureQueryData(betListQueryOptions(params.auctionUuid, { all: true })),
+    ]),
   component: AuctionBetsPage,
 })
 
 export const auctionBetRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: RoutePath.auctionBet,
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(auctionDetailQueryOptions(params.auctionUuid)),
+  loader: ({ context, params }) =>
+    warmUpQueries([context.queryClient.ensureQueryData(auctionDetailQueryOptions(params.auctionUuid))]),
   component: AuctionBetPage,
 })
 

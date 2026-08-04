@@ -1,25 +1,29 @@
 import { FC } from 'react'
 import { Button, Card } from '@heroui/react'
 import { cn } from '@heroui/styles'
-import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, Boxes, CalendarDays, Check, MoveRight, Truck, Weight } from 'lucide-react'
 
-import { auctionDetailQueryOptions, AuctionStatusChip, AuctionTradingStatusChip } from '@/entities/Auction'
+import {
+  AuctionCardSpec,
+  AuctionStatusChip,
+  AuctionTradingStatusChip,
+  AuctionTypeChip,
+  getAuctionCardAccentClass,
+  getAuctionCardCta,
+  getAuctionCtaLink,
+  getAuctionStepLabel,
+  usePrefetchAuctionDetail,
+} from '@/entities/Auction'
 import { AuctionListItem } from '@/openapi/Api'
 import { formatPriceRub, formatRouteDates, to } from '@/shared/lib'
 import { RouterButton } from '@/shared/ui'
-
-import { getAuctionCardAccentClass, getAuctionCardCta, getAuctionStepLabel } from '../../lib'
-import { AuctionCardSpec } from '../AuctionCardSpec'
-import { AuctionTypeChip } from '../AuctionTypeChip'
 
 export interface AuctionCardProps {
   item: AuctionListItem
 }
 
 export const AuctionCard: FC<AuctionCardProps> = ({ item }) => {
-  const queryClient = useQueryClient()
   const cta = getAuctionCardCta(item)
   const stepLabel = getAuctionStepLabel(item.main?.auc_type)
 
@@ -28,21 +32,19 @@ export const AuctionCard: FC<AuctionCardProps> = ({ item }) => {
   const pricePerKm = item.main?.price_per_km
   const myBid = item.trading?.your?.last_bet
 
-  const prefetchDetail = () => {
-    if (!auctionUuid) {
-      return
-    }
+  const prefetchDetail = usePrefetchAuctionDetail(auctionUuid)
+  const ctaLink = auctionUuid ? getAuctionCtaLink(cta.href, auctionUuid) : null
 
-    void queryClient.prefetchQuery(auctionDetailQueryOptions(auctionUuid))
-  }
-
-  const ctaLink = auctionUuid
-    ? cta.href === 'bet'
-      ? to.auctionBet(auctionUuid)
-      : cta.href === 'bets'
-        ? to.auctionBets(auctionUuid)
-        : to.auctionDetail(auctionUuid)
-    : null
+  const routeTitle = (
+    <h3 className='flex items-center gap-2 text-lg font-semibold leading-tight text-pretty'>
+      <span>{item.route?.load?.city ?? '—'}</span>
+      <MoveRight
+        className='size-4 shrink-0 text-accent'
+        aria-hidden='true'
+      />
+      <span>{item.route?.unload?.city ?? '—'}</span>
+    </h3>
+  )
 
   const cardClassName = cn(
     "group relative overflow-hidden p-5 transition-all duration-200 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:content-[''] hover:-translate-y-px hover:border-border-tertiary hover:shadow-[0_8px_28px_-12px_rgba(0,0,0,0.6)]",
@@ -70,24 +72,10 @@ export const AuctionCard: FC<AuctionCardProps> = ({ item }) => {
             {...to.auctionDetail(auctionUuid)}
             className='block'
           >
-            <h3 className='flex items-center gap-2 text-lg font-semibold leading-tight text-pretty'>
-              <span>{item.route?.load?.city ?? '—'}</span>
-              <MoveRight
-                className='size-4 shrink-0 text-accent'
-                aria-hidden='true'
-              />
-              <span>{item.route?.unload?.city ?? '—'}</span>
-            </h3>
+            {routeTitle}
           </Link>
         ) : (
-          <h3 className='flex items-center gap-2 text-lg font-semibold leading-tight text-pretty'>
-            <span>{item.route?.load?.city ?? '—'}</span>
-            <MoveRight
-              className='size-4 shrink-0 text-accent'
-              aria-hidden='true'
-            />
-            <span>{item.route?.unload?.city ?? '—'}</span>
-          </h3>
+          routeTitle
         )}
         <p className='mt-1 flex items-center gap-1.5 text-sm text-muted'>
           <CalendarDays
